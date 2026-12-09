@@ -4,8 +4,8 @@
     "name": "EventFlow",
     "category": "Web App",
     "description": "活動報名與營運管理平台，整合活動建立、線上報名、名額管理及現場簽到。",
-    "longDescription": "EventFlow 是以 Node.js、Express 與 SQLite 建置的活動報名及營運管理平台，支援活動建立、線上報名、帳號權限、QR Code 憑證及現場簽到。目前 V2.9.0 已部署至 KUHUB 伺服器，採用 Docker 容器化、持久化資料儲存、Cloudflare HTTPS 與 GitHub 自動部署架構，開放線上展示與測試。",
-    "version": "V2.9.0",
+    "longDescription": "EventFlow 是以 Node.js、Express 與 SQLite 建置的活動報名及營運管理平台，支援活動建立、線上報名、帳號權限、QR Code 憑證及現場簽到。目前 V3.0.0 已部署至 KUHUB 伺服器，採用 Docker 容器化、持久化資料儲存、Cloudflare HTTPS 與 GitHub 自動部署架構，開放線上展示與測試。",
+    "version": "V3.0.0",
     "status": "正式上線",
     "technologies": [
       "Node.js",
@@ -30,7 +30,7 @@
       "production": "https://eventflow.kuhub.net"
     },
     "highlights": [
-      "正式環境 V2.9.0",
+      "正式環境 V3.0.0",
       "涵蓋線上報名與現場簽到"
     ],
     "features": [
@@ -41,6 +41,11 @@
     ],
     "architecture": "Node.js 與 Express 提供活動管理與報名服務，SQLite 儲存活動及報名資料。正式環境採用 Docker 容器化部署與持久化儲存。",
     "changelog": [
+      {
+        "version": "V3.0.0",
+        "date": "2026-11-25",
+        "description": "正式版新增會員與社群體驗，保留活動管理與既有報名入口。"
+      },
       {
         "version": "V2.9.0",
         "date": "2026-10-28",
@@ -262,8 +267,8 @@
     "name": "KUHUB",
     "category": "Web App",
     "description": "KU HUB 品牌與技術專案入口，集中呈現數位產品、工具、AI 應用與實驗紀錄。",
-    "longDescription": "正式站目前所列版本為 V2.0。專案檔案庫與詳情頁由同一份公開資料提供，並支援分享個別專案連結。",
-    "version": "V2.0",
+    "longDescription": "正式站目前所列版本為 V3.0。專案檔案庫與詳情頁由同一份公開資料提供，並支援分享個別專案連結。",
+    "version": "V3.0",
     "status": "正式上線",
     "technologies": [
       "HTML",
