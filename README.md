@@ -1,50 +1,42 @@
-# KU HUB V3.0
+# KUHUB V4.0
 
-KU HUB 是科技品牌與技術生態系平台。首頁展示正式產品、技術領域、完整公開專案庫、實驗室、開發動態、基礎設施、品牌資訊與聯絡入口。
+KUHUB 是公開的科技產品與專案平台。V4.0 以 Next.js App Router 與 TypeScript 提供首頁、產品和專案目錄、Labs、開發動態、服務狀態及公開 API。公開目錄延續 V3.0 的資料與專案 ID。KU AI 提供整合狀態與頁面資訊，助理服務目前尚未接入。
 
 ## 本機啟動
 
-在 Repository 根目錄執行：
+使用 Node.js 24 與 npm。在 Repository 根目錄執行：
 
 ```sh
-python -m http.server 8000 --bind 127.0.0.1
+npm ci
+npm run dev -- --hostname 127.0.0.1
 ```
 
-開啟 <http://127.0.0.1:8000/>。專案資料和 JavaScript 模組透過 HTTP 載入。
+開啟 <http://127.0.0.1:3000/>。若本機 3000 埠已被占用，啟動時另加 `--port 3100`。開發與建置均可在沒有資料庫、Discord 或 AI 憑證的環境啟動。
 
-## 公開專案資料
-
-`data/projects.json` 是首頁統計、正式產品、技術生態系、專案庫、開發動態與詳情的資料來源。舊版 `/#projects` 和 `project.html?id=<專案 ID>` 繼續支援。
-
-| 欄位 | 用途 |
-| --- | --- |
-| `id`、`name`、`category` | 既有 ID、名稱與篩選分類。ID 必須唯一且穩定。 |
-| `description`、`longDescription`、`version`、`status`、`technologies` | 既有摘要、詳情、版本、狀態及技術。 |
-| `image`、`github`、`demo`、`featured`、`lastUpdated` | 既有封面、連結、精選和更新日期。日期使用 `YYYY-MM-DD`。 |
-| `labs` | 設為 `true` 以在 Labs 推薦已公開收錄的實驗項目。 |
-| `type`、`domain` | 專案類型及技術生態系分組。舊資料以分類作為分組。 |
-| `visibility`、`sourceVisibility` | 公開資料填 `visibility: "public"`，來源可標示 `public` 或 `unconfirmed`。舊版已公開資料可省略兩欄。 |
-| `developmentStage`、`links` | 階段與具名連結。已驗證的正式產品填 `production`，並在 `links.production` 指定 HTTPS 入口。`links.github` 與 `links.demo` 支援舊欄位回退。 |
-| `highlights`、`features`、`architecture` | 亮點和功能為字串陣列，架構為文字。 |
-| `screenshots`、`changelog` | 截圖為 `{url, alt}` 陣列，更新紀錄為 `{version, date, description}` 陣列。 |
-
-缺少的選填欄位可省略。版本、功能、截圖、狀態及正式入口應有公開來源或核准資料可供查核。公開 JSON 會原樣提供給訪客，請勿將私人資訊、內部連結或未核准項目寫入其中。
-
-## 靜態資源版本
-
-修改網頁、CSS、JavaScript、JSON 或本機視覺資產後執行：
+## 驗證與建置
 
 ```sh
-node tools/version-assets.mjs
-node tools/version-assets.mjs --check
+npm run typecheck
+npm run lint
+npm test
+npm run build
+npx playwright install chromium
+npm run test:e2e
 ```
 
-腳本依正規化後的檔案內容產生固定 SHA-256 版本，更新 HTML 的本機資源引用、JavaScript 模組與 JSON 依賴的 `?v=`。將變更後的檔案一併提交。Node.js 僅用於本機產生和核對版本。網站依然可以由 Nginx 直接服務。
+正式容器以 Next.js standalone 輸出啟動，詳細步驟見 [部署手冊](docs/V4_DEPLOYMENT.md)。本版在 `codex/kuhub-v4.0` 分支交付，正式流量切換需另行核准。
 
-## 正式部署前驗收
+## 公開內容
 
-- 在候選分支確認完整專案庫和首頁統計與核准資料一致。
-- 確認 EventFlow 的正式入口為 <https://eventflow.kuhub.net>，版本為 V2.9.0。
-- 檢查手機與桌面的導覽、搜尋、分類、排序、詳情、外部入口和減少動態效果設定。
-- 執行版本檢查並確認暫存檔、秘密及私人候選資料均未進入變更。
-- 待核准後使用現有 GitHub `main` 與 Coolify Webhook 流程。確認正式站首頁、詳情頁及帶版本的 CSS、JavaScript 模組和 JSON 回傳成功。
+編輯 `data/projects.json` 更新專案、產品、Labs 和更新紀錄。資料由伺服器驗證後供頁面和 API 共用，資料變更需重建。提交前請確認資料均獲准公開，並保留既有專案 ID。舊版 `project.html?id=<專案 ID>` 導向 V4 專案詳情頁。
+
+EventFlow 與 KUHUB 分開管理版本及部署。V4 目錄中的 EventFlow 版本為公開健康端點已回報的 V3.0.0。EventFlow 的 [正式入口](https://eventflow.kuhub.net/) 與 [健康探測](https://eventflow.kuhub.net/api/health) 由既有服務提供。
+
+## 文件
+
+- [系統藍圖](docs/V4_SYSTEM_BLUEPRINT.md)與[架構](docs/V4_ARCHITECTURE.md)
+- [資料模型](docs/V4_DATA_MODEL.md)與 [API 契約](docs/V4_API_CONTRACT.md)
+- [介面規範](docs/V4_UI_UX_GUIDELINES.md)與[驗收計畫](docs/V4_TEST_PLAN.md)
+- [Kuro AI 整合](docs/V4_AI_INTEGRATION.md)與[部署及回滾](docs/V4_DEPLOYMENT.md)
+
+- [安全審查](docs/V4_SECURITY_REVIEW.md)與[開發驗收報告](docs/V4_DEVELOPMENT_REPORT.md)
