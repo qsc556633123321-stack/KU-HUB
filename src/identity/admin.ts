@@ -62,7 +62,7 @@ const mutation = z.discriminatedUnion("action", [
     redirects: z.array(callback).min(1).max(12),
     logouts: z.array(callback).max(12),
     scopes: z
-      .array(z.enum(["openid", "email", "profile"]))
+      .array(z.enum(["openid", "email", "profile","ku_access"]))
       .min(1)
       .max(3)
       .refine((v) => v.includes("openid") && new Set(v).size === v.length),

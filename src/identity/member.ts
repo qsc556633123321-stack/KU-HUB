@@ -613,6 +613,9 @@ export async function retireMembers() {
     for (const { id } of rows) {
       await db.query("delete from member_sessions where member_id=$1", [id]);
       await db.query("delete from member_challenges where member_id=$1", [id]);
+      await db.query("delete from access_devices where member_id=$1",[id])
+      await db.query("delete from access_proofs where member_id=$1",[id])
+      await db.query("update access_applications set feedback=null where member_id=$1",[id])
       await db.query("delete from ku_links where member_id=$1", [id]);
       await db.query("delete from ku_grants where member_id=$1", [id]);
       await db.query(

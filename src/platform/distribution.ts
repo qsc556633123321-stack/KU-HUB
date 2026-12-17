@@ -34,7 +34,7 @@ const publicProduct = () => and(
   eq(projects.status, "published"), isNull(projects.deletedAt), or(isNull(projects.publishedAt), lte(projects.publishedAt, new Date())),
   sql`coalesce(${projects.content}->>'visibility', 'public') = 'public'`,
 );
-const publishedRelease = () => and(eq(releases.status, "published"), isNull(releases.deletedAt), lte(releases.publishedAt, new Date()));
+const publishedRelease = (authorized=false) => and(authorized?undefined:sql`not exists(select 1 from access_releases rule where rule.release_id=${releases.id})`,sql`not exists(select 1 from ku_products product where product.id=${releases.projectId} and not product.enabled)`,eq(releases.status, "published"), isNull(releases.deletedAt), lte(releases.publishedAt, new Date()));
 
 function safeHttps(value: unknown) {
   if (typeof value !== "string") return null;
@@ -106,13 +106,13 @@ function attachmentName(name: string) {
 const privateHeaders = { "Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff" };
 const missing = () => new Response(null, { status: 404, headers: privateHeaders });
 
-export async function downloadArtifact(id: string, allowInternal = false) {
+export async function downloadArtifact(id: string, allowInternal = false, authorizedSha?:string) {
   if (!process.env.DATABASE_URL || !uuid.safeParse(id).success) return missing();
   const [row] = await getDb().select({ artifact: artifacts, channel: releases.channel }).from(artifacts)
     .innerJoin(releases, eq(releases.id, artifacts.releaseId))
     .innerJoin(projects, eq(projects.id, releases.projectId))
-    .where(and(eq(artifacts.id, id), publicProduct(), publishedRelease())).limit(1);
-  if (!row || !(await channelAllowed(row.channel, allowInternal))) return missing();
+    .where(and(eq(artifacts.id, id), publicProduct(), publishedRelease(!!authorizedSha))).limit(1);
+  if (!row || (authorizedSha ? row.artifact.sha256!==authorizedSha : !(await channelAllowed(row.channel, allowInternal)))) return missing();
   const file = row.artifact;
   const external = safeHttps(file.externalUrl);
   if (external && row.channel === "stable") return new Response(null, { status: 302, headers: { ...privateHeaders, Location: external } });

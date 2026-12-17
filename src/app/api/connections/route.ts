@@ -56,7 +56,7 @@ async function challenge(req: NextRequest, data: unknown) {
   if (!parsed.success) return denied();
   const { client, secret } = parsed.data;
   const [row] = await query(
-    `select c.secret,c.product,g.member_id,g.id from ku_objects o join ku_grants g on o.grant_key=g.id join ku_clients c on c.id=g.client_id join members m on m.id=g.member_id where c.enabled and c.kind='web' and c.id=$1 and o.model='AccessToken' and o.key=$2 and o.expires_at>now() and g.expires_at>now() and m.status='active'`,
+    `select c.secret,c.product,c.environment,g.member_id,g.id from ku_objects o join ku_grants g on o.grant_key=g.id join ku_clients c on c.id=g.client_id join members m on m.id=g.member_id join ku_products k on k.id=c.product and k.enabled where c.enabled and c.kind='web' and c.id=$1 and o.model='AccessToken' and o.key=$2 and o.expires_at>now() and g.expires_at>now() and m.status='active'`,
     [
       client,
       digest(
@@ -65,7 +65,7 @@ async function challenge(req: NextRequest, data: unknown) {
     ],
   );
   if (
-    !row ||
+    !row || row.environment!==(process.env.KU_ENVIRONMENT||"production") ||
     !timingSafeEqual(
       Buffer.from(digest(secret)),
       Buffer.from(digest(open(row.secret))),
@@ -79,6 +79,7 @@ async function challenge(req: NextRequest, data: unknown) {
     );
     return reply({ local: link?.local_id ?? null });
   }
+  if(!Object.hasOwn(JSON.parse(process.env.KU_RECOVERY_ENDPOINTS||"{}"),client))return denied()
   const { local, fallback } = parsed.data;
   await query(
     `insert into ku_pending(member_id,product,local_id,grant_id,fallback) values($1,$2,$3,$4,$5) on conflict(member_id,product) do update set id=gen_random_uuid(),local_id=$3,grant_id=$4,fallback=$5,expires_at=now()+interval '5 minutes'`,
@@ -111,7 +112,7 @@ async function mutate(req: NextRequest) {
   if (action !== "revoke" && !z.uuid().safeParse(id).success) return conflict();
   if(action==="unlink"&&!await verifyFallback(u.id,id))return conflict()
   const sql = {
-    confirm: `with offer as (delete from ku_pending where id=$1 and member_id=$2 and expires_at>now() returning *) insert into ku_links(member_id,product,local_id,fallback,last_used_at,verified_client) select o.member_id,o.product,o.local_id,o.fallback,now(),g.client_id from offer o join ku_grants g on g.id=o.grant_id and g.expires_at>now() join ku_clients c on c.id=g.client_id and c.enabled on conflict do nothing returning product`,
+    confirm: `with offer as (delete from ku_pending where id=$1 and member_id=$2 and expires_at>now() returning *) insert into ku_links(member_id,product,local_id,fallback,last_used_at,verified_client) select o.member_id,o.product,o.local_id,o.fallback,now(),g.client_id from offer o join ku_grants g on g.id=o.grant_id and g.expires_at>now() join ku_clients c on c.id=g.client_id and c.enabled and c.environment=$3 join ku_products k on k.id=c.product and k.enabled on conflict do nothing returning product`,
     cancel:
       "delete from ku_pending where id=$1 and member_id=$2 returning product",
     unlink:
@@ -119,7 +120,7 @@ async function mutate(req: NextRequest) {
     revoke:
       "delete from ku_grants where client_id=(select client_id from ku_grants where id=$1 and member_id=$2) and member_id=$2 returning client_id as product",
   };
-  const [changed] = await query(sql[action], [id, u.id]);
+  const [changed] = await query(sql[action],action==="confirm"?[id,u.id,process.env.KU_ENVIRONMENT||"production"]:[id, u.id]);
   if (!changed) return conflict();
   await event(u.id, "product." + action + " · " + changed.product);
   await notify(u.email, "產品授權異動", changed.product + " · " + action).catch(

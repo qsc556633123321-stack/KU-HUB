@@ -1,3 +1,9 @@
+import {accessRequest,identify} from "@/access/http"
+import {privateFiles,personalLatest,manifest} from "@/access/releases"
+export async function POST(request: Request,context:{params:Promise<{segments:string[]}>}){
+ const [v,...path]=(await context.params).segments
+ return v==="v1"?accessRequest(request,path):new Response(null,{status:404})
+}
 import { getAssistantIntegration } from "@/core/assistant";
 import { catalogQuerySchema, type CatalogQuery } from "@/core/catalog";
 import { getStatus, getStatuses } from "@/core/status";
@@ -17,6 +23,7 @@ export async function GET(request: Request, context: { params: Promise<{segments
   const [version, collection, id, action, ...unexpected] = (await context.params).segments;
   if (version !== "v1" || !collection || unexpected.length) return absent();
   const params = new URL(request.url).searchParams;
+  if(collection==="me"&&!action||collection==="products"&&id&&(action==="features"||action==="access"))return accessRequest(request,(await context.params).segments.slice(1))
 
   try {
     if (collection === "assistant" && !action) {
@@ -29,7 +36,9 @@ export async function GET(request: Request, context: { params: Promise<{segments
     }
     if (collection === "downloads" && id && !action) {
       const admin = await currentAdmin();
-      const response = await downloadArtifact(id, Boolean(admin && can(admin.role,"publish")));
+      const viewer=await identify(request)
+      const permitted=viewer&&(await privateFiles(request,viewer,id))[0]
+      const response = await downloadArtifact(id, Boolean(admin && can(admin.role,"publish")),permitted?.sha256);
       response.headers.set("X-Request-ID",requestId);
       return response;
     }
@@ -38,8 +47,10 @@ export async function GET(request: Request, context: { params: Promise<{segments
       const internal = Boolean(admin && can(admin.role,"publish"));
       if (action === "releases") return success(await listReleases(id,params,internal));
       if (action === "latest") {
+        const personal=await personalLatest(request,id,params)
+        if(personal)return success({...personal,manifest:manifest(personal)})
         const release = await latestRelease(id,params,internal);
-        return release ? success({product:id,...release,...release.artifacts[0],id:release.id}) : absent();
+        return release ? success({product:id,...release,...release.artifacts[0],id:release.id,manifest:manifest({product:id,...release})}) : absent();
       }
       return absent();
     }

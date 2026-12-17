@@ -22,6 +22,7 @@ test.skipIf(!isolated)(
     const client = randomUUID(),
       secret = token(),
       local = randomUUID();
+    vi.stubEnv("KU_RECOVERY_ENDPOINTS",JSON.stringify({[client]:"https://example.invalid/fallback"}))
     const headers = { origin, "content-type": "application/json" };
     const endpoint = origin + "/api/connections";
     const identities: string[] = [];
