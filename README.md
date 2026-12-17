@@ -1,42 +1,48 @@
-# KUHUB V4.0
+# KUHUB V4.1
 
-KUHUB 是公開的科技產品與專案平台。V4.0 以 Next.js App Router 與 TypeScript 提供首頁、產品和專案目錄、Labs、開發動態、服務狀態及公開 API。公開目錄延續 V3.0 的資料與專案 ID。KU AI 提供整合狀態與頁面資訊，助理服務目前尚未接入。
+KUHUB 是 KU 品牌的產品、遊戲、工具與下載入口。V4.1 提供資料庫驅動的首頁、公開目錄、下載中心和管理後台。公開內容在發布後即可更新。
 
-## 本機啟動
+## Windows 本機預覽
 
-使用 Node.js 24 與 npm。在 Repository 根目錄執行：
+安裝 Node.js 24，在 Repository 根目錄執行：
 
-```sh
+```powershell
 npm ci
-npm run dev -- --hostname 127.0.0.1
+npm run preview:local
 ```
 
-開啟 <http://127.0.0.1:3000/>。若本機 3000 埠已被占用，啟動時另加 `--port 3100`。開發與建置均可在沒有資料庫、Discord 或 AI 憑證的環境啟動。
+腳本啟動獨立的 PostgreSQL 17 和 Next.js，使用 `.kuhub-preview` 保存本機資料。公網站在 <http://127.0.0.1:32141/>，管理登入在 <http://127.0.0.1:32141/admin>。停用預覽通過啟動終端的 Ctrl+C。
 
-## 驗證與建置
+在相同工作目錄的另一個終端，使用你的電子郵件建立初始 Owner，依提示輸入至少 14 字元的密碼：
 
-```sh
+```powershell
+node --env-file=.kuhub-preview/runtime.env node_modules/tsx/dist/cli.mjs scripts/owner.ts init you@example.com
+```
+
+重設密碼時將 `init` 改成 `reset`，舊有工作階段將失效。預覽沒有預設管理員帳號。
+
+## Ubuntu、Docker 和 Coolify
+
+複製 `.env.example`，設定獨立的 KUHUB PostgreSQL。Docker Compose 使用獨立 DB 和媒體卷。線上部署使用 Dockerfile 的 `runtime` 目標提供流量，使用 `migration` 目標執行一次性遷移和首次資料匯入。 [部署流程](docs/V4.1_DEPLOYMENT.md) · [備份與還原](docs/V4.1_BACKUP_RESTORE.md) · [回滾](docs/V4.1_ROLLBACK.md)
+
+## 測試
+
+```powershell
 npm run typecheck
 npm run lint
 npm test
 npm run build
-npx playwright install chromium
-npm run test:e2e
+npm run test:local
+npm run test:backup
 ```
 
-正式容器以 Next.js standalone 輸出啟動，詳細步驟見 [部署手冊](docs/V4_DEPLOYMENT.md)。本版在 `codex/kuhub-v4.0` 分支交付，正式流量切換需另行核准。
+`test:local` 需要本機預覽的隔離 PostgreSQL，建立及移除獨立 QA 資料庫並執行真實 PostgreSQL 測試和 Playwright。Windows 使用本機 Edge，其餘平台先安裝 Playwright Chromium。 `test:backup` 建立隔離的冷備份測試叢集。
 
-## 公開內容
+## 專案資料
 
-編輯 `data/projects.json` 更新專案、產品、Labs 和更新紀錄。資料由伺服器驗證後供頁面和 API 共用，資料變更需重建。提交前請確認資料均獲准公開，並保留既有專案 ID。舊版 `project.html?id=<專案 ID>` 導向 V4 專案詳情頁。
+`data/projects.json` 與 `data/announcements.json` 是遷移來源。使用 `npm run db:migrate` 和 `npm run db:import` 執行遷移及匯入。在管理後台修改資料即可發布。既有 `project.html?id=<ID>` 連結保留，公開資料庫暫時無法使用時 API 回傳 503。
 
-EventFlow 與 KUHUB 分開管理版本及部署。V4 目錄中的 EventFlow 版本為公開健康端點已回報的 V3.0.0。EventFlow 的 [正式入口](https://eventflow.kuhub.net/) 與 [健康探測](https://eventflow.kuhub.net/api/health) 由既有服務提供。
-
-## 文件
-
-- [系統藍圖](docs/V4_SYSTEM_BLUEPRINT.md)與[架構](docs/V4_ARCHITECTURE.md)
-- [資料模型](docs/V4_DATA_MODEL.md)與 [API 契約](docs/V4_API_CONTRACT.md)
-- [介面規範](docs/V4_UI_UX_GUIDELINES.md)與[驗收計畫](docs/V4_TEST_PLAN.md)
-- [Kuro AI 整合](docs/V4_AI_INTEGRATION.md)與[部署及回滾](docs/V4_DEPLOYMENT.md)
-
-- [安全審查](docs/V4_SECURITY_REVIEW.md)與[開發驗收報告](docs/V4_DEVELOPMENT_REPORT.md)
+- [開發報告](docs/V4.1_DEVELOPMENT_REPORT.md) · [驗收紀錄](docs/V4.1_TEST_RESULTS.md) · [進度](docs/V4.1_PROGRESS.md)
+- [平台架構](docs/V4.1_ARCHITECTURE.md) · [資料庫](docs/V4.1_DATABASE.md) · [ERD](docs/V4.1_ERD.md) · [API](docs/V4.1_API_CONTRACT.md)
+- [管理操作](docs/V4.1_ADMIN_GUIDE.md) · [發布系統](docs/V4.1_RELEASE_SYSTEM.md) · [儲存](docs/V4.1_STORAGE.md)
+- [資安審查](docs/V4.1_SECURITY_REVIEW.md) · [KU ID 接續](docs/V4.2_KU_ID_READINESS.md)
