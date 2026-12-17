@@ -142,7 +142,7 @@ export async function storeFile(body: ReadableStream<Uint8Array>, originalName: 
       throw error;
     }
   } else {
-    const root = resolve(process.env.KUHUB_STORAGE_DIR || ".kuhub-storage");
+    const root = resolve(/* turbopackIgnore: true */ process.env.KUHUB_STORAGE_DIR || ".kuhub-storage");
     await mkdir(root, { recursive: true, mode: 0o700 });
     const path = storagePath(key);
     const staging = path + ".partial";
@@ -186,7 +186,7 @@ export async function* listStorageKeys(before: Date) {
     }
     return;
   }
-  const root = resolve(process.env.KUHUB_STORAGE_DIR || ".kuhub-storage");
+  const root = resolve(/* turbopackIgnore: true */ process.env.KUHUB_STORAGE_DIR || ".kuhub-storage");
   await mkdir(root, { recursive: true, mode: 0o700 });
   for (const entry of await readdir(/* turbopackIgnore: true */ root, { withFileTypes: true })) {
     if (!entry.isFile() || !validKey.test(entry.name)) continue;

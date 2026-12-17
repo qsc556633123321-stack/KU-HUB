@@ -259,17 +259,27 @@ function response(body: object, status = 200, cookie?: string) {
     },
   });
 }
+const cookieName = () =>
+  origin().startsWith("https:") ? "__Host-ku_session" : "ku_session";
+export function memberToken(raw?: string | null) {
+  const prefix = cookieName() + "=";
+  return (
+    raw
+      ?.split(";")
+      .map((v) => v.trim())
+      .find((v) => v.startsWith(prefix))
+      ?.slice(prefix.length) || ""
+  );
+}
 const cookie = (token = "", persist = false) =>
-  "ku_session=" +
+  cookieName() +
+  "=" +
   token +
   "; Path=/; HttpOnly; SameSite=Lax" +
   (origin().startsWith("https:") ? "; Secure" : "") +
   (!token ? "; Max-Age=0" : persist ? "; Max-Age=2592000" : "");
 const session = (req: Request) =>
-  lookup(
-    req.headers.get("cookie")?.match(/(?:^|;\s*)ku_session=([\w-]+)/)?.[1] ??
-      "",
-  );
+  lookup(memberToken(req.headers.get("cookie")));
 const success = (extra = {}, value?: string) =>
   response({ ok: true, ...extra }, 200, value);
 function failure(error: unknown) {
@@ -420,14 +430,7 @@ async function run(req: Request) {
         throw missing;
       await c.query(
         "update member_sessions set revoked_at=now() where member_id=$1 and token_hash=$2",
-        [
-          id,
-          hash(
-            req.headers
-              .get("cookie")
-              ?.match(/(?:^|;\s*)ku_session=([\w-]+)/)?.[1] ?? "",
-          ),
-        ],
+        [id, hash(memberToken(req.headers.get("cookie")))],
       );
       await c.query(
         "insert into member_sessions(member_id,token_hash,agent,expires_at) values($1,$2,$3,now()+$4::interval)",
@@ -628,4 +631,3 @@ export async function retireMembers() {
     return rows.length;
   });
 }
-

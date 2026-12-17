@@ -23,6 +23,11 @@ COPY --chown=node:node src ./src
 USER node
 CMD ["npm","run","db:migrate"]
 
+FROM migration AS identity
+ENV NODE_ENV=production KU_INTERNAL_BIND=container KU_PORT=32201
+EXPOSE 32201
+CMD ["node","--import","tsx","scripts/issuer.mjs"]
+
 FROM node:24-alpine AS runtime
 WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0 KUHUB_STORAGE_DIR=/app/.kuhub-storage

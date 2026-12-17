@@ -12,3 +12,8 @@ coverage
 *.tsbuildinfo
 .kuhub-preview
 .kuhub-storage
+
+scripts/demos.mjs
+scripts/local-id.mjs
+scripts/preview-db.mjs
+scripts/qa-local.mjs

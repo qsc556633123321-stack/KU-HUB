@@ -16,7 +16,7 @@
   letter-spacing: -0.01em;
   line-height: 1.45;
 }
-.kid p:not(.eyebrow),
+.kid :where(p:not(.eyebrow)),
 .kid small {
   color: var(--muted);
 }
@@ -73,7 +73,7 @@
   font-size: clamp(1.5rem, 2.4vw, 2rem);
   letter-spacing: -0.02em;
 }
-.kid-gate aside p {
+.kid.kid-gate aside p {
   color: #d6d4ea;
   margin-top: 12px;
 }

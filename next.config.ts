@@ -4,7 +4,7 @@ const config: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
   agentRules: false,
-  outputFileTracingExcludes: { "/*": ["./.kuhub-preview/**/*", "./.kuhub-storage/**/*", "./.env*", "./.qa-*", "./test-results/**/*", "./playwright-report/**/*", "./node_modules/@embedded-postgres/**/*"] },
+  outputFileTracingExcludes: { "/*": ["./scripts/**/*", "./docs/**/*", "./tests/**/*", "./.kuhub-preview/**/*", "./.kuhub-storage/**/*", "./.env*", "./.qa-*", "./test-results/**/*", "./playwright-report/**/*", "./node_modules/@embedded-postgres/**/*"] },
   experimental: { cpus: 1, agentUpgrade: false },
   async headers() {
     return [{
