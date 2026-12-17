@@ -8,3 +8,6 @@ test-results/
 .env*
 !.env.example
 next-env.d.ts
+.kuhub-preview/
+# Local file storage and isolated embedded PostgreSQL state
+.kuhub-storage/

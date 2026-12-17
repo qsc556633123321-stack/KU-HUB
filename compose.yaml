@@ -1,0 +1,47 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: kuhub
+      POSTGRES_DB: kuhub
+      POSTGRES_PASSWORD: ${KUHUB_POSTGRES_PASSWORD:?Set KUHUB_POSTGRES_PASSWORD}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "kuhub", "-d", "kuhub"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    stop_grace_period: 30s
+
+  migrate:
+    build:
+      context: .
+      target: migration
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  app:
+    build:
+      context: .
+      target: runtime
+    init: true
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL}
+      APP_ORIGIN: ${APP_ORIGIN:-http://localhost:3000}
+      KUHUB_STORAGE_PROVIDER: local
+    volumes:
+      - media-data:/app/.kuhub-storage
+    ports:
+      - "127.0.0.1:3000:3000"
+    stop_grace_period: 30s
+
+volumes:
+  postgres-data:
+  media-data:
