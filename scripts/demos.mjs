@@ -1,3 +1,4 @@
+import {KuClient} from '../sdk/client.ts'
 import { DatabaseSync } from "node:sqlite";
 import { createServer } from "node:http";
 import {
@@ -96,9 +97,10 @@ for (const [index, label] of ["A", "B"].entries()) {
       seal(secret),
       [callback],
       [origin + "/"],
-      ["openid", "profile"],
+      ["openid", "profile","ku_access"],
     ],
   );
+  await getPool().query("update ku_clients set scopes=array_append(scopes,'ku_access') where id=$1 and not ('ku_access'=any(scopes))",[id])
   const sessions = new Map();
   const db = new DatabaseSync(
     process.env.QUALITY_DATABASE_URL
@@ -157,7 +159,7 @@ for (const [index, label] of ["A", "B"].entries()) {
       return redirect(
         oidc.buildAuthorizationUrl(config, {
           response_type: "code",
-          scope: "openid profile",
+          scope: "openid profile ku_access",
           redirect_uri: callback,
           state,
           nonce,
@@ -249,6 +251,7 @@ for (const [index, label] of ["A", "B"].entries()) {
       });
       if (!r.ok) throw Error();
       const { local } = await r.json();
+      const items=await new KuClient(site,id,"1.0.0",session.access).features()
       const productId =
         local ||
         db.prepare("SELECT local FROM users WHERE subject=?").get(session.sub)
@@ -261,7 +264,7 @@ for (const [index, label] of ["A", "B"].entries()) {
             "</h2><p>已透過 KU ID 登入 · @" +
             esc(profile.preferred_username) +
             "</p><p>產品帳號 " +
-            esc(productId) +
+            esc(productId) + "</p>"+items.map(f=>"<p>"+esc(f.name)+(f.allowed?" · 可用":" · 可升級")+"</p>").join("")+"<p>" +
             "</p>" +
             (session.local && !local
               ? "<form method=post action=/link><button>連結既有產品帳號</button></form>"

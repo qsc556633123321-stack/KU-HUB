@@ -1,6 +1,7 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element -- Inline QR and avatar are private data URLs. */
+import Benefits from "./benefits";
 import Link from "next/link";
 import {
   useEffect,
@@ -14,7 +15,15 @@ const account: Record<string, string> = {
   overview: "帳號總覽",
   profile: "個人資料",
   security: "安全中心",
-  sessions: "登入裝置",
+  sessions: "登入工作階段",
+  products: "我的產品",
+  subscriptions: "訂閱方案",
+  licenses: "我的授權",
+  devices: "裝置管理",
+  beta: "封測中心",
+  downloads: "產品下載",
+  redeem: "兌換序號",
+  notifications: "通知中心",
   connections: "已連結產品",
   "authorized-apps": "已授權應用程式",
   activity: "安全活動",
@@ -667,6 +676,24 @@ export default function Center({
     <main className="kid kid-center">
       <aside>
         <Mark />
+        <select
+          className="input kid-sections"
+          aria-label="切換帳號頁面"
+          value={Object.hasOwn(account, path) ? path : "overview"}
+          onChange={(event) => {
+            const section = event.currentTarget.value;
+            if (Object.hasOwn(account, section))
+              location.assign(
+                section === "overview" ? "/account" : "/account/" + section,
+              );
+          }}
+        >
+          {Object.entries(account).map(([key, label]) => (
+            <option key={key} value={key}>
+              {label}
+            </option>
+          ))}
+        </select>
         <nav aria-label="KU ID 帳號中心">
           {Object.entries(account).map(([key, title]) => (
             <Link
@@ -738,13 +765,14 @@ export default function Center({
                       雙重驗證<strong>{u.mfa ? "已啟用" : "未啟用"}</strong>
                     </Link>
                     <Link href="/account/sessions">
-                      登入裝置<strong>{data.sessions.length}</strong>
+                      工作階段<strong>{data.sessions.length}</strong>
                     </Link>
                     <Link href="/account/connections">
                       已連結產品<strong>{apps?.links.length ?? "—"}</strong>
                     </Link>
                   </div>
                 </section>
+                {path === "overview" && <Benefits path={path} />}
                 {path === "welcome" && (
                   <section>
                     <h2>開始設定你的帳號</h2>
@@ -772,6 +800,16 @@ export default function Center({
                 </section>
               </>
             )}
+            {[
+              "products",
+              "subscriptions",
+              "licenses",
+              "devices",
+              "beta",
+              "downloads",
+              "redeem",
+              "notifications",
+            ].includes(path) && <Benefits path={path} />}
             {["profile", "preferences"].includes(path) && (
               <section>
                 <div className="kid-person">

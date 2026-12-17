@@ -1,8 +1,10 @@
 {
   "name": "kuhub",
-  "version": "4.2.0-rc.2",
+  "version": "4.2.1-rc.1",
   "private": true,
   "scripts": {
+    "preview:web": "node scripts/preview-db.mjs --web",
+    "preview:db": "node scripts/preview-db.mjs --database",
     "dev": "next dev",
     "build": "next build",
     "start": "node scripts/start-standalone.mjs",

@@ -26,6 +26,7 @@ CMD ["npm","run","db:migrate"]
 FROM migration AS identity
 ENV NODE_ENV=production KU_INTERNAL_BIND=container KU_PORT=32201
 EXPOSE 32201
+HEALTHCHECK --interval=30s --timeout=6s --start-period=15s CMD ["node","-e","require('node:http').get({host:'127.0.0.1',port:32201,path:'/ready',headers:{host:new URL(process.env.KU_ISSUER).host}},r=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"]
 CMD ["node","--import","tsx","scripts/issuer.mjs"]
 
 FROM node:24-alpine AS runtime

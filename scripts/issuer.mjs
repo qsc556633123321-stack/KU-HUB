@@ -59,8 +59,7 @@ class Adapter {
   async find(id) {
     if (this.model === "Client") {
       const c = await one(
-        "select c.* from ku_clients c join ku_products p on p.id=c.product where c.id=$1 and c.enabled and p.enabled",
-        id,
+        "select c.* from ku_clients c join ku_products p on p.id=c.product where c.id=$1 and c.enabled and p.enabled and c.environment=$2",id,process.env.KU_ENVIRONMENT||"production",
       );
       if (!c) return;
       return {
@@ -152,6 +151,7 @@ const op = new Provider(issuer, {
     Interaction: 600,
     IdToken: 600,
   },
+  scopes:["openid","profile","email","ku_access"],
   claims: {
     openid: ["sub"],
     profile: ["name", "preferred_username"],
@@ -183,8 +183,7 @@ op.use(async (ctx, next) => {
   if (/^\/auth\/?$/i.test(ctx.path)) {
     const q = ctx.query;
     const client = await one(
-      "select c.* from ku_clients c join ku_products p on p.id=c.product where c.id=$1 and c.enabled and p.enabled",
-      q.client_id || "",
+      "select c.* from ku_clients c join ku_products p on p.id=c.product where c.id=$1 and c.enabled and p.enabled and c.environment=$2",q.client_id || "",process.env.KU_ENVIRONMENT||"production",
     );
     if (
       ctx.method !== "GET" ||
@@ -260,8 +259,7 @@ async function handle(req, res) {
   if (i.prompt.name !== "consent" || subject !== i.session.accountId)
     throw Error();
   const client = await one(
-    "select c.* from ku_clients c join ku_products p on p.id=c.product where c.id=$1 and c.enabled and p.enabled",
-    i.params.client_id,
+    "select c.* from ku_clients c join ku_products p on p.id=c.product where c.id=$1 and c.enabled and p.enabled and c.environment=$2",i.params.client_id,process.env.KU_ENVIRONMENT||"production",
   );
   if (req.method === "GET") {
     res.setHeader("Content-Type", "text/html;charset=utf-8");
@@ -278,7 +276,7 @@ async function handle(req, res) {
           (s) =>
             "<li>" +
             {
-              openid: "辨識你的 KU ID",
+              openid: "辨識你的 KU ID",ku_access:"管理此產品的授權、裝置與測試資格",
               email: "讀取電子郵件及驗證狀態",
               profile: "讀取顯示名稱與使用者名稱",
             }[s] +

@@ -1,0 +1,82 @@
+.grant-panel {
+  overflow-wrap: anywhere;
+}
+.grant-panel :is(.admin-form, .admin-panel) {
+  max-width: 100%;
+}
+.grant-panel .deck {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr));
+  gap: 1rem;
+  min-width: 0;
+}
+.grant-panel .deck label {
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  gap: 0.5rem;
+}
+.grant-panel .deck input[type="checkbox"] {
+  height: 1.25rem;
+  width: 1.25rem;
+  accent-color: var(--accent);
+}
+.grant-panel select[multiple] {
+  min-height: 7rem;
+}
+.grant-panel .tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+.grant-panel .tabs button {
+  border-color: var(--line);
+  border-radius: 10px;
+}
+.grant-panel .tabs [aria-pressed="true"] {
+  background: var(--wash);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.grant-panel .muted {
+  color: var(--muted);
+}
+.grant-panel .receipt {
+  color: var(--accent);
+  font-weight: 650;
+}
+.grant-panel .records {
+  display: grid;
+  gap: 0.75rem;
+}
+.grant-panel .records article {
+  border-top: 1px solid var(--line);
+  padding: 0.75rem 0;
+  display: flex;
+  gap: 0.5rem;
+  justify-content: space-between;
+  align-items: start;
+}
+.grant-panel .records button {
+  flex-shrink: 0;
+}
+.grant-panel small {
+  display: block;
+  margin-top: 0.35rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.grant-panel details {
+  padding: 0.5rem 0;
+}
+.grant-panel code {
+  white-space: pre-wrap;
+}
+.grant-panel fieldset {
+  border-top: 1px solid var(--line);
+  padding-top: 1rem;
+}
+.grant-panel .admin-primary {
+  justify-self: start;
+}

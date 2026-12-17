@@ -48,7 +48,7 @@ const fields = {
   ],
   releases: [
     { key: "projectId", label: "產品 ID", required: true }, { key: "version", label: "語意版本", required: true },
-    { key: "channel", label: "發布通道", choices: ["stable", "beta", "alpha", "internal"] },
+    { key: "channel", label: "發布通道", choices: ["stable", "beta", "alpha", "internal","development"] },
     { key: "releaseNotes", label: "更新說明", type: "textarea" }, { key: "minimumSupportedVersion", label: "最低相容版本" },
     { key: "forceUpdate", label: "強制更新", type: "boolean" },
     { key: "status", label: "目前狀態", choices: ["draft", "published", "archived"] },

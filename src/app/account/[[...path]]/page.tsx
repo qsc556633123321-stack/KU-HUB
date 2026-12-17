@@ -58,6 +58,14 @@ export default async function Page({
       "privacy",
       "welcome",
       "preferences",
+      "products",
+      "subscriptions",
+      "licenses",
+      "devices",
+      "beta",
+      "downloads",
+      "redeem",
+      "notifications",
     ].includes(path)
   )
     notFound();

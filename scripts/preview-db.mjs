@@ -82,14 +82,16 @@ function run(script, ...args) {
   });
 }
 try {
-  if (!existsSync(resolve(databaseDir, "PG_VERSION")))
-    await postgres.initialise();
-  await postgres.start().catch(() => {
-    throw Error(
-      "Local PostgreSQL failed to start. Check for an existing preview on 55445.",
-    );
-  });
-  started = true;
+  if (!process.argv.includes("--web")) {
+    if (!existsSync(resolve(databaseDir, "PG_VERSION")))
+      await postgres.initialise();
+    await postgres.start().catch(() => {
+      throw Error(
+        "Local PostgreSQL failed to start. Check for an existing preview on 55445.",
+      );
+    });
+    started = true;
+  }
   const runtime = "node_modules/tsx/dist/cli.mjs";
   console.log("Local PostgreSQL listening on 127.0.0.1:" + dbPort);
   await run(runtime, "scripts/migrate.ts");
@@ -98,7 +100,12 @@ try {
     PORT: String(webPort),
   });
   process.env.KUHUB_STORAGE_DIR = resolve(base, "media42");
-  if (process.argv.includes("--database")) { await new Promise(done=>{process.once("SIGINT",done);process.once("SIGTERM",done)}) } else if (!process.argv.includes("--check")) {
+  if (process.argv.includes("--database")) {
+    await new Promise((done) => {
+      process.once("SIGINT", done);
+      process.once("SIGTERM", done);
+    });
+  } else if (!process.argv.includes("--check")) {
     stopId = await startId(process.env);
     await run("scripts/start-standalone.mjs");
   }

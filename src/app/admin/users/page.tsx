@@ -56,7 +56,7 @@ export default async function Users({
         <Link className="text-link" href="/admin/users">
           ← 全部會員
         </Link>
-        <h1>{member.display_name}</h1>
+        <h1>{member.display_name}</h1>{actor.role==="owner"&&<Link href={"/admin/access?member="+id}>查看產品權限 →</Link>}
         <p>
           @{member.username} · {labels[member.status]} · {member.email}
         </p>

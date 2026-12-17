@@ -29,7 +29,28 @@ export function identityEnv(site, qa = false) {
   return env;
 }
 export async function startId(env) {
-  env.KU_RECOVERY_ENDPOINTS=JSON.stringify({'demo-a':'http://127.0.0.1:'+(Number(env.KU_PORT)+1)+'/fallback','demo-b':'http://127.0.0.1:'+(Number(env.KU_PORT)+2)+'/fallback'})
+  const file = ".kuhub-preview/manifest.key";
+  if (!env.QUALITY_DATABASE_URL && !existsSync(file))
+    writeFileSync(
+      file,
+      generateKeyPairSync("ed25519").privateKey.export({
+        type: "pkcs8",
+        format: "der",
+      }),
+      { flag: "wx", mode: 0o600 },
+    );
+  env.KU_MANIFEST_KEY ??= (
+    env.QUALITY_DATABASE_URL
+      ? generateKeyPairSync("ed25519").privateKey.export({
+          type: "pkcs8",
+          format: "der",
+        })
+      : readFileSync(file)
+  ).toString("base64");
+  env.KU_RECOVERY_ENDPOINTS = JSON.stringify({
+    "demo-a": "http://127.0.0.1:" + (Number(env.KU_PORT) + 1) + "/fallback",
+    "demo-b": "http://127.0.0.1:" + (Number(env.KU_PORT) + 2) + "/fallback",
+  });
   const children = ["scripts/issuer.mjs", "scripts/demos.mjs"].map((script) =>
     spawn(process.execPath, ["--import", "tsx", script], {
       env,

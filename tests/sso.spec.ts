@@ -1,3 +1,4 @@
+import {productScenarios} from './product-scenarios'
 import { test, expect } from "@playwright/test";
 import { randomBytes } from "node:crypto";
 import { Client } from "pg";
@@ -89,6 +90,7 @@ test("Two independent OIDC products, linking and selective revocation", async ({
     await expect(page.locator("h2")).toContainText("星野");
     await shot("product-" + name);
   }
+  await productScenarios(page,email);
   await page.goto(a);
   await page.getByText("連結既有產品帳號").click();
   await expect(

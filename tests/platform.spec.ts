@@ -6,6 +6,7 @@ import { expect, test, type APIResponse } from "@playwright/test";
 test("navigation, all legacy project IDs and verified EventFlow product", async ({ page, request }) => {
   await page.goto("/");
   await expect(page.getByRole("link", { name: "專案", exact: true }).first()).toBeVisible();
+  await page.screenshot({path:"docs/blueprint/v4.2.1/screenshots/home.png",fullPage:true});
   const inventory = await request.get("/api/v1/projects");
   expect(inventory.ok()).toBeTruthy();
   const { data: projects } = await inventory.json() as { data: { id: string; name: string }[] };

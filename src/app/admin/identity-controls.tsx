@@ -187,7 +187,7 @@ export default function Controls({
             </label>
             <div className="admin-actions">
               可申請範圍{" "}
-              {["openid", "profile", "email"].map((scope) => (
+              {["openid", "profile", "email","ku_access"].map((scope) => (
                 <label key={scope}>
                   <input
                     type="checkbox"
