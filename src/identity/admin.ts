@@ -57,7 +57,7 @@ const mutation = z.discriminatedUnion("action", [
     action: z.enum(["create", "edit"]),
     id: identifier,
     name: z.string().trim().min(1).max(100),
-    product: identifier,
+    product: identifier,environment:z.enum(["development","staging","production"]).default("production"),platform:z.string().regex(/^[a-z0-9-]{1,32}$/).default("web"),
     kind: z.enum(["web", "public", "native"]),
     redirects: z.array(callback).min(1).max(12),
     logouts: z.array(callback).max(12),
@@ -83,8 +83,8 @@ async function apply(input: Action) {
     const values = [id, product, kind, name, redirects, logouts, scopes];
     if (action === "create") {
       await db.query(
-        "insert into ku_clients(id,product,kind,name,redirects,logouts,scopes,secret,enabled) values ($1,$2,$3,$4,$5,$6,$7,$8,true)",
-        [...values, secret ? seal(secret) : null],
+        "insert into ku_clients(id,product,kind,name,redirects,logouts,scopes,secret,enabled,environment,platform) values ($1,$2,$3,$4,$5,$6,$7,$8,true,$9,$10)",
+        [...values, secret ? seal(secret) : null,input.environment,input.platform],
       );
     } else {
       if (
@@ -105,7 +105,7 @@ async function apply(input: Action) {
       action === "rotate" ? randomBytes(32).toString("base64url") : undefined;
     const result = secret
       ? await db.query(
-          "update ku_clients set secret=$2 where id=$1 and kind='web' and enabled",
+          "update ku_clients set secret=$2,rotated_at=now() where id=$1 and kind='web' and enabled",
           [id, seal(secret)],
         )
       : await db.query("update ku_clients set enabled=false where id=$1", [id]);
@@ -174,6 +174,7 @@ export async function manageIdentity(request: Request) {
     );
   try {
     const actor = await currentAdmin();
+    if(actor&&!actor.freshMfa)return respond(403,"請重新登入完成最近 15 分鐘內的多因素驗證。");
     if (!actor) return respond(401, "請重新登入管理平台。");
     if (
       !verifyMutation(request, actor.csrf) ||

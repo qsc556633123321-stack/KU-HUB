@@ -98,7 +98,7 @@ try {
     PORT: String(webPort),
   });
   process.env.KUHUB_STORAGE_DIR = resolve(base, "media42");
-  if (!process.argv.includes("--check")) {
+  if (process.argv.includes("--database")) { await new Promise(done=>{process.once("SIGINT",done);process.once("SIGTERM",done)}) } else if (!process.argv.includes("--check")) {
     stopId = await startId(process.env);
     await run("scripts/start-standalone.mjs");
   }

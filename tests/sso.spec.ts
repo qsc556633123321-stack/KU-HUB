@@ -14,7 +14,7 @@ test("Two independent OIDC products, linking and selective revocation", async ({
   const req = page.request;
   const shot = async (name: string) => {
     await page.screenshot({
-      path: "docs/blueprint/v4.2/screenshots/" + name + ".png",
+      path: "docs/blueprint/v4.2.1/screenshots/" + name + ".png",
       fullPage: true,
     });
   };
@@ -138,6 +138,9 @@ test("Two independent OIDC products, linking and selective revocation", async ({
     await db.query("update ku_links set fallback=true where id=$1", [
       links[0].id,
     ]);
+    await db.query("update ku_links set local_id='missing' where id=$1",[links[0].id])
+    expect((await connection({action:"unlink",id:links[0].id})).status()).toBe(409)
+    await db.query("update ku_links set local_id='localuser' where id=$1",[links[0].id])
     await confirm("解除綁定");
     await expect.poll(async () => (await get()).links.length).toBe(0);
     await page.goto("/account/authorized-apps");

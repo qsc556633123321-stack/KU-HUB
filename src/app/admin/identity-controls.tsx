@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 export type ClientInfo = {
   id: string;
   name: string;
-  product: string;
+  product: string; environment:string;platform:string;
   kind: string;
   redirects: string[];
   logouts: string[];
@@ -156,6 +156,8 @@ export default function Controls({
                 defaultValue={client?.name}
               />
             </label>
+            <label>環境（建立後固定）<select name="environment" disabled={!!client} defaultValue={client?.environment||"production"}><option>production</option><option>staging</option><option>development</option></select></label>
+            <label>平台（小寫英文，建立後固定）<input name="platform" readOnly={!!client} defaultValue={client?.platform||"web"} required/></label>
             {client ? (
               <input type="hidden" name="kind" value={client.kind} />
             ) : (

@@ -5,8 +5,17 @@ import {
   createHash,
 } from "node:crypto";
 import { getPool } from "../platform/db";
-function key() {
-  const bytes = Buffer.from(process.env.KU_KEY || "", "base64");
+function version() {
+  const v = process.env.KU_KEY_ID || "v1";
+  if (!/^[a-zA-Z0-9_-]{1,32}$/.test(v)) throw Error("Invalid key ID");
+  return v;
+}
+function key(id = version()) {
+  const value =
+    id === version()
+      ? process.env.KU_KEY
+      : JSON.parse(process.env.KU_PREVIOUS_KEYS || "{}")[id];
+  const bytes = Buffer.from(value || "", "base64");
   if (bytes.length !== 32) throw Error("Missing KU key");
   return bytes;
 }
@@ -14,16 +23,21 @@ export function seal(secret: string, context = "client") {
   const iv = randomBytes(12),
     c = createCipheriv("aes-256-gcm", key(), iv);
   c.setAAD(Buffer.from(context));
-  return Buffer.concat([
-    iv,
-    c.update(secret, "utf8"),
-    c.final(),
-    c.getAuthTag(),
-  ]).toString("base64");
+  return (
+    version() +
+    "." +
+    Buffer.concat([
+      iv,
+      c.update(secret, "utf8"),
+      c.final(),
+      c.getAuthTag(),
+    ]).toString("base64")
+  );
 }
 export function open(value: string, context = "client") {
-  const b = Buffer.from(value, "base64"),
-    d = createDecipheriv("aes-256-gcm", key(), b.subarray(0, 12));
+  const [id, payload] = value.includes(".") ? value.split(".") : ["v1", value];
+  const b = Buffer.from(payload, "base64"),
+    d = createDecipheriv("aes-256-gcm", key(id), b.subarray(0, 12));
   d.setAAD(Buffer.from(context));
   d.setAuthTag(b.subarray(-16));
   return Buffer.concat([d.update(b.subarray(12, -16)), d.final()]).toString();

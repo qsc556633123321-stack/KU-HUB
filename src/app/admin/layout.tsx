@@ -11,7 +11,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <Link href="/admin" className="admin-brand">KUHUB 管理平台</Link>
       {admin && <>
         <nav aria-label="管理功能">
-          <Link href="/admin">總覽</Link>
+          <Link href="/admin">總覽</Link><Link href="/admin/security">登入安全</Link>{admin.role==="owner"&&<Link href="/admin/mail">郵件佇列</Link>}
           {["admin","owner"].includes(admin.role)&&<Link href="/admin/users">會員管理</Link>}
           {admin.role==="owner"&&<Link href="/admin/applications">應用程式</Link>}
           {(Object.keys(modules) as Module[]).filter((item) =>

@@ -29,6 +29,7 @@ export function identityEnv(site, qa = false) {
   return env;
 }
 export async function startId(env) {
+  env.KU_RECOVERY_ENDPOINTS=JSON.stringify({'demo-a':'http://127.0.0.1:'+(Number(env.KU_PORT)+1)+'/fallback','demo-b':'http://127.0.0.1:'+(Number(env.KU_PORT)+2)+'/fallback'})
   const children = ["scripts/issuer.mjs", "scripts/demos.mjs"].map((script) =>
     spawn(process.execPath, ["--import", "tsx", script], {
       env,

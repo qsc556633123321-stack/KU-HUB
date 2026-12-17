@@ -16,7 +16,7 @@ export default async function Apps({
   const { rows } = await getPool().query<
     ClientInfo & { last_used_at?: Date; users: string }
   >(
-    "select id,name,product,kind,redirects,logouts,scopes,enabled,last_used_at,(select count(distinct member_id) from ku_grants where client_id=c.id and expires_at>now()) users from ku_clients c order by created_at desc",
+    "select id,name,product,kind,environment,platform,redirects,logouts,scopes,enabled,last_used_at,(select count(distinct member_id) from ku_grants where client_id=c.id and expires_at>now()) users from ku_clients c order by created_at desc",
   );
   const client = rows.find((c) => c.id === edit);
   if (edit && !client) notFound();
@@ -60,7 +60,7 @@ export default async function Apps({
                       <code>{c.id}</code>
                     </td>
                     <td>{c.product}</td>
-                    <td>{c.kind}</td>
+                    <td>{c.kind} · {c.platform} · {c.environment}</td>
                     <td>{c.users}</td>
                     <td>
                       {c.last_used_at?.toLocaleString("zh-TW", {

@@ -12,7 +12,7 @@ import { adminGet, adminList, ContentError, mutateContent } from "@/platform/con
 const contentResources = z.enum(["products", "announcements", "homepage", "settings"]);
 const action = z.enum(["save", "publish", "draft", "archive", "trash", "restore"]);
 const contentInput = z.object({ action, data: z.record(z.string(), z.unknown()).optional() }).strict();
-const loginInput = z.object({ email: adminEmail, password: z.string().min(1).max(128) }).strict();
+const loginInput = z.object({ email: adminEmail, password: z.string().min(1).max(128),code:z.string().max(64).optional() }).strict();
 type Context = { params: Promise<{ segments: string[] }> };
 
 function response(requestId: string, data: unknown, status = 200) {
@@ -86,7 +86,8 @@ export async function POST(request: Request, context: Context) {
     if (resource === "login" && !id) {
       const input = loginInput.safeParse(await body(request));
       if (!input.success) return failure(requestId, 400, "請輸入有效的帳號與密碼。");
-      const result = await authenticate(input.data.email, input.data.password);
+      const result = await authenticate(input.data.email, input.data.password,input.data.code);
+      if(result.kind==='setup'||result.kind==='challenge')return response(requestId,{data:result},202);
       await writeAdminAudit({
         actorId: result.kind === "authenticated" ? result.admin.id : undefined,
         targetId: result.kind === "authenticated" ? result.admin.id : "",
@@ -95,7 +96,7 @@ export async function POST(request: Request, context: Context) {
       });
       if (result.kind === "limited") return failure(requestId, 429, "登入嘗試過多，請稍後重試。");
       if (result.kind === "invalid") return failure(requestId, 401, "帳號或密碼無效。");
-      const resultResponse = response(requestId, { data: { authenticated: true } });
+      const resultResponse = response(requestId, { data: { authenticated: true,codes:result.codes } });
       resultResponse.cookies.set(sessionCookie, result.token, sessionOptions);
       return resultResponse;
     }
@@ -110,6 +111,7 @@ export async function POST(request: Request, context: Context) {
       return result;
     }
     if (resource === "admins") {
+      if (!admin.freshMfa) return failure(requestId,403,"請重新登入完成管理員雙重驗證。");
       if (!can(admin.role, "manage-admins")) return failure(requestId, 403, "權限不足。");
       if (id && !z.uuid().safeParse(id).success) return failure(requestId, 404, "找不到資源。");
       const input = adminInput.safeParse(await body(request));

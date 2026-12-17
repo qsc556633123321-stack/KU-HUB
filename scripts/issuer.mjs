@@ -1,3 +1,5 @@
+import { maintain } from "../src/identity/maintenance.ts";
+import { closeDb } from "../src/platform/db.ts";
 import { createServer } from "node:http";
 import { AsyncLocalStorage } from "node:async_hooks";
 import Provider from "oidc-provider";
@@ -57,7 +59,7 @@ class Adapter {
   async find(id) {
     if (this.model === "Client") {
       const c = await one(
-        "select * from ku_clients where enabled and id=$1",
+        "select c.* from ku_clients c join ku_products p on p.id=c.product where c.id=$1 and c.enabled and p.enabled",
         id,
       );
       if (!c) return;
@@ -78,7 +80,7 @@ class Adapter {
   }
   async read(column, v) {
     const r = await one(
-      `select * from ku_objects o where model=$1 and ${column}=$2 and expires_at>now() and (grant_key is null or exists(select 1 from ku_grants g join members m on g.member_id=m.id join ku_clients c on c.id=g.client_id where g.id=o.grant_key and g.expires_at>now() and m.status='active' and c.enabled))`,
+      `select * from ku_objects o where model=$1 and ${column}=$2 and expires_at>now() and (grant_key is null or exists(select 1 from ku_grants g join members m on g.member_id=m.id join ku_clients c on c.id=g.client_id join ku_products product on product.id=c.product where product.enabled and g.id=o.grant_key and g.expires_at>now() and m.status='active' and c.enabled))`,
       this.model,
       v,
     );
@@ -181,7 +183,7 @@ op.use(async (ctx, next) => {
   if (/^\/auth\/?$/i.test(ctx.path)) {
     const q = ctx.query;
     const client = await one(
-      "select * from ku_clients where enabled and id=$1",
+      "select c.* from ku_clients c join ku_products p on p.id=c.product where c.id=$1 and c.enabled and p.enabled",
       q.client_id || "",
     );
     if (
@@ -258,7 +260,7 @@ async function handle(req, res) {
   if (i.prompt.name !== "consent" || subject !== i.session.accountId)
     throw Error();
   const client = await one(
-    "select * from ku_clients where id=$1 and enabled",
+    "select c.* from ku_clients c join ku_products p on p.id=c.product where c.id=$1 and c.enabled and p.enabled",
     i.params.client_id,
   );
   if (req.method === "GET") {
@@ -314,7 +316,7 @@ async function handle(req, res) {
     { mergeWithLastSubmission: true },
   );
 }
-createServer((req, res) => {
+const server = createServer((req, res) => {
   const token = memberToken(req.headers.cookie);
   requests.run(token, async () => {
     try {
@@ -335,3 +337,22 @@ createServer((req, res) => {
     ? "0.0.0.0"
     : "127.0.0.1",
 );
+
+let work;
+const timer = setInterval(() => {
+  if (work) return;
+  work = maintain()
+    .catch(() => console.warn("KU maintenance failed"))
+    .finally(() => {
+      work = null;
+    });
+}, 30000);
+timer.unref();
+for (const signal of ["SIGINT", "SIGTERM"])
+  process.once(signal, () => {
+    clearInterval(timer);
+    server.close(async () => {
+      await work;
+      await closeDb();
+    });
+  });

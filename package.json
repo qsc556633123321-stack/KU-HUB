@@ -1,6 +1,6 @@
 {
   "name": "kuhub",
-  "version": "4.2.0-rc.1",
+  "version": "4.2.0-rc.2",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -12,6 +12,7 @@
     "test:e2e": "playwright test",
     "db:migrate": "tsx scripts/migrate.ts",
     "db:import": "tsx scripts/import-catalog.ts",
+    "admin:mfa": "tsx scripts/admin-mfa.ts",
     "owner": "tsx scripts/owner.ts",
     "identity": "node --import tsx scripts/issuer.mjs",
     "identity:cleanup": "tsx scripts/identity-cleanup.ts",

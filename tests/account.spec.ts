@@ -23,7 +23,7 @@ test("KU ID registration, responsive account, recovery and MFA", async ({
     if (process.env.KUHUB_E2E_SCREENSHOTS)
       await page.screenshot({
         fullPage: true,
-        path: "docs/blueprint/v4.2/screenshots/" + name + ".png",
+        path: "docs/blueprint/v4.2.1/screenshots/" + name + ".png",
         mask: [page.locator('img[alt*="QR"]')],
       });
   };

@@ -1,3 +1,4 @@
+import {adminCode,loginAdmin} from "./login-admin";
 import { createHash, randomBytes } from "node:crypto";
 import sharp from "sharp";
 import { expect, test, type APIResponse } from "@playwright/test";
@@ -96,7 +97,7 @@ test("PostgreSQL admin, publishing, client releases and audit lifecycle", async 
 
   async function login(email: string, password: string) {
     const client = await playwright.request.newContext({ baseURL });
-    const response = await client.post("/api/admin/login", { headers: plainHeaders, data: { email, password } });
+    const response = await loginAdmin(client,origin,email,password);
     expect(response.status()).toBe(200);
     const cookie = response.headers()["set-cookie"];
     expect(cookie).toMatch(/HttpOnly/i);
@@ -115,6 +116,11 @@ test("PostgreSQL admin, publishing, client releases and audit lifecycle", async 
   await page.locator('input[name="email"]').fill(ownerEmail!);
   await page.locator('input[name="password"]').fill(ownerPassword!);
   await page.getByRole("button", { name: "登入", exact: true }).click();
+  await expect(page.locator('input[name=code]')).toBeVisible()
+  await page.locator('input[name=code]').fill(await adminCode(ownerEmail!))
+  await page.getByRole("button", {name:"登入",exact:true}).click()
+  await page.waitForFunction(()=>location.pathname==="/admin"||!!document.querySelector(".admin-form + code,code"))
+  if(await page.getByText("已保存，繼續").isVisible())await page.getByText("已保存，繼續").click()
   await expect(page).toHaveURL(/\/admin$/);
   if (process.env.KUHUB_E2E_SCREENSHOTS) {
     await page.screenshot({ path: "test-results/admin-dashboard.png" });

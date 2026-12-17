@@ -1,3 +1,4 @@
+import {verifyFallback} from '@/identity/unlink'
 import { NextRequest, NextResponse } from "next/server";
 import { randomUUID, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
@@ -108,8 +109,9 @@ async function mutate(req: NextRequest) {
   if (action !== "cancel" && !(await reauth(u.id, password || "", code)))
     return denied();
   if (action !== "revoke" && !z.uuid().safeParse(id).success) return conflict();
+  if(action==="unlink"&&!await verifyFallback(u.id,id))return conflict()
   const sql = {
-    confirm: `with offer as (delete from ku_pending where id=$1 and member_id=$2 and expires_at>now() returning *) insert into ku_links(member_id,product,local_id,fallback,last_used_at) select member_id,product,local_id,fallback,now() from offer on conflict do nothing returning product`,
+    confirm: `with offer as (delete from ku_pending where id=$1 and member_id=$2 and expires_at>now() returning *) insert into ku_links(member_id,product,local_id,fallback,last_used_at,verified_client) select o.member_id,o.product,o.local_id,o.fallback,now(),g.client_id from offer o join ku_grants g on g.id=o.grant_id and g.expires_at>now() join ku_clients c on c.id=g.client_id and c.enabled on conflict do nothing returning product`,
     cancel:
       "delete from ku_pending where id=$1 and member_id=$2 returning product",
     unlink:

@@ -1,13 +1,7 @@
-import { getPool, closeDb } from "../src/platform/db";
-import { retireMembers } from "../src/identity/member";
-async function cleanup() {
-  const retired = await retireMembers();
-  for (const table of ["ku_pending", "ku_grants", "ku_objects"]) {
-    await getPool().query("delete from " + table + " where expires_at<now()");
-  }
-  console.log({ retired });
-}
-cleanup()
+import { closeDb } from "../src/platform/db";
+import { maintain } from "../src/identity/maintenance";
+maintain(true)
+  .then(console.log)
   .catch(() => {
     console.error("Identity maintenance failed");
     process.exitCode = 1;

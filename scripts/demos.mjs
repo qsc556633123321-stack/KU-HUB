@@ -1,7 +1,7 @@
 import { DatabaseSync } from "node:sqlite";
 import { createServer } from "node:http";
 import {
-  randomUUID,
+  createHmac,randomUUID,
   randomBytes,
   scryptSync,
   timingSafeEqual,
@@ -28,7 +28,7 @@ function listen(origin, fn) {
     res.setHeader("Referrer-Policy", "same-origin");
     res.setHeader("Content-Type", "text/html;charset=utf-8");
     if (
-      req.headers.host !== new URL(origin).host ||
+      (req.headers.host !== new URL(origin).host && !(req.url==="/fallback"&&req.headers.host==="127.0.0.1:"+new URL(origin).port)) ||
       (req.headers["sec-fetch-site"] === "cross-site" && origin === mail)
     )
       return res.writeHead(403).end();
@@ -115,6 +115,13 @@ for (const [index, label] of ["A", "B"].entries()) {
   }, 60000).unref();
   let config, keys;
   listen(origin, async (req, res, url, body) => {
+    if(url.pathname==='/fallback'){
+      const mac=prefix=>createHmac('sha256',secret).update(prefix+body).digest('hex')
+      if(req.method!=='POST'||req.headers['x-ku-proof']!==mac('check:'))throw Error()
+      const q=JSON.parse(body)
+      if(q.client!==id||Math.abs(Date.now()-q.at)>5000||!account(q.local)?.hash)throw Error()
+      return res.writeHead(204,{'x-ku-proof':mac('verified:')}).end()
+    }
     const cookie = req.headers.cookie?.match(/demo=([\w-]+)/)?.[1];
     const session = sessions.get(cookie);
     const set = (data) => {

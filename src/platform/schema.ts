@@ -4,7 +4,7 @@ import { bigint, boolean, check, index, integer, jsonb, pgEnum, pgTable, primary
 const utc = (name: string) => timestamp(name, { withTimezone: true });
 export const role = pgEnum("admin_role", ["owner","admin","editor","viewer"]);
 export const state = pgEnum("publication_status", ["draft","published","archived"]);
-export const channel = pgEnum("release_channel", ["stable","beta","alpha","internal"]);
+export const channel = pgEnum("release_channel", ["stable","beta","alpha","internal","development"]);
 export const outcome = pgEnum("audit_outcome", ["success","failure"]);
 
 export const admins = pgTable("admins", {
@@ -124,6 +124,7 @@ export const releases = pgTable("releases", {
 ]);
 
 export const artifacts = pgTable("artifacts", {
+ publisherSha256:text("publisher_sha256"),
   id: uuid("id").primaryKey().defaultRandom(),
   releaseId: uuid("release_id").notNull().references(() => releases.id, { onDelete: "cascade" }),
   platform: text("platform").notNull(),

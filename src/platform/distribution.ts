@@ -1,3 +1,5 @@
+import sharp from 'sharp'
+import {verifyApk} from './publisher'
 import { and, desc, eq, isNull, lte, ne, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import { compare, valid } from "semver";
@@ -10,7 +12,7 @@ const dimension = z.string().regex(/^[\da-z-]+$/).max(32).optional();
 const releaseQuery = z.object({
   platform: dimension,
   architecture: dimension,
-  channel: z.enum(["stable", "beta", "alpha", "internal"]).default("stable"),
+  channel: z.enum(["stable", "beta", "alpha", "internal","development"]).default("stable"),
   currentVersion: versionSchema.optional(),
 });
 const uuid = z.string().uuid();
@@ -124,12 +126,17 @@ export async function downloadArtifact(id: string, allowInternal = false) {
   });
 }
 
-export async function publicMedia(id: string, allowDraft = false) {
+export async function publicMedia(id: string, allowDraft = false,width=0) {
   if (!process.env.DATABASE_URL || !uuid.safeParse(id).success) return missing();
   const [file] = await getDb().select().from(media)
     .where(and(eq(media.id, id), isNull(media.deletedAt), allowDraft ? undefined : and(ne(media.status,"archived"),or(eq(media.status,"published"),sql`exists (select 1 from ${projects} where ${projects.coverMediaId}=${media.id} and ${publicProduct()})`))))
     .limit(1);
   if (!file || !["image/png", "image/jpeg", "image/webp"].includes(file.mimeType)) return missing();
+  if([160,480,960].includes(width)){
+   const bytes=await new Response(await openStoredFile(file.key)).arrayBuffer()
+   const out=await sharp(Buffer.from(bytes),{limitInputPixels:32000000}).rotate().resize({width,withoutEnlargement:true}).webp({quality:82}).toBuffer()
+   return new Response(new Uint8Array(out),{headers:{...privateHeaders,"Content-Type":"image/webp"}})
+  }
   return new Response(await openStoredFile(file.key), {
     headers: { ...privateHeaders, "Content-Type": file.mimeType, "Content-Length": String(file.size) },
   });
@@ -158,11 +165,17 @@ export async function downloadProducts(slug?: string) {
     version, publishedAt,
   })).sort((left, right) => left.name.localeCompare(right.name, "zh-TW"));
 }
+async function quota(tx: Parameters<Parameters<ReturnType<typeof getDb>["transaction"]>[0]>[0],bytes:number){
+ const limit=Number(process.env.KU_STORAGE_LIMIT_BYTES||10*1024**3)
+ await tx.execute(sql`select pg_advisory_xact_lock(421045)`)
+ const result=await tx.execute(sql`select (select coalesce(sum(size),0) from artifacts)+(select coalesce(sum(size),0) from media) as used`)
+ if(!Number.isSafeInteger(limit)||Number(result.rows[0].used)+bytes>limit)throw new StorageValidationError('儲存空間不足。',413)
+}
 const state = z.enum(["draft", "published", "archived"]);
 const approvedVersion = versionSchema;
 const releaseInput = z.object({
   projectId: z.string().min(1).max(120), version: approvedVersion,
-  channel: z.enum(["stable", "beta", "alpha", "internal"]),
+  channel: z.enum(["stable", "beta", "alpha", "internal","development"]),
   releaseNotes: z.string().max(20000).default(""),
   minimumSupportedVersion: approvedVersion.or(z.literal("")).nullable().optional(),
   forceUpdate: z.boolean().default(false), status: state.default("draft"),
@@ -206,29 +219,31 @@ export async function saveDistributionFile(resource: "artifacts" | "media", inpu
     const values = mediaInput.parse(input);
     const file = await storeFile(body, values.name, "media");
     try {
-      const [created] = await db.insert(media).values({
+      return await db.transaction(async tx=>{await quota(tx,file.sizeBytes);const [created] = await tx.insert(media).values({
         key: file.storageKey, mimeType: file.mimeType, size: file.sizeBytes, alt: values.alt, status: values.status,
       }).returning();
-      return created;
+      return created;});
     } catch (error) {
       await removeStoredFile(file.storageKey);
       throw error;
     }
   }
   const values = artifactInput.parse(input);
-  const [release] = await db.select({ id: releases.id }).from(releases)
+  const [release] = await db.select({ id: releases.id,product:releases.projectId }).from(releases)
     .where(and(eq(releases.id, values.releaseId), eq(releases.status, "draft"), isNull(releases.deletedAt))).limit(1);
   if (!release) throw new StorageValidationError("只能上傳檔案至草稿版本。", 409);
   const file = await storeFile(body, values.name, "artifact");
   try {
+    const publisher=file.originalName.toLowerCase().endsWith('.apk')?await verifyApk(file.storageKey,release.product):null
     return await db.transaction(async (tx) => {
+      await quota(tx,file.sizeBytes)
       const [draft] = await tx.select({ id: releases.id }).from(releases)
         .where(and(eq(releases.id, values.releaseId), eq(releases.status, "draft"), isNull(releases.deletedAt))).for("update");
       if (!draft) throw new StorageValidationError("版本已離開草稿狀態。", 409);
       const [created] = await tx.insert(artifacts).values({
         releaseId: values.releaseId, fileName: file.originalName, platform: values.platform,
         architecture: values.architecture, mimeType: file.mimeType, size: file.sizeBytes, sha256: file.sha256,
-        storageKey: file.storageKey,
+        storageKey: file.storageKey,publisherSha256:publisher,
       }).returning();
       return created;
     });
@@ -265,7 +280,7 @@ export async function saveExternalArtifact(input: unknown) {
   return getDb().transaction(async (tx) => {
     const [draft] = await tx.select({ channel: releases.channel }).from(releases)
       .where(and(eq(releases.id, values.releaseId), eq(releases.status, "draft"), isNull(releases.deletedAt))).for("update");
-    if (!draft || draft.channel === "internal") throw new StorageValidationError("外部商店僅支援可公開的草稿版本。", 409);
+    if (!draft || ["internal","development"].includes(draft.channel)) throw new StorageValidationError("外部商店僅支援可公開的草稿版本。", 409);
     const [created] = await tx.insert(artifacts).values({
       releaseId: values.releaseId, fileName: values.name, platform: values.platform,
       architecture: values.architecture, mimeType: "text/uri-list", size: 0, sha256: "", externalUrl: url,

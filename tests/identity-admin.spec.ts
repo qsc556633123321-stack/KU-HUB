@@ -1,3 +1,4 @@
+import {loginAdmin} from "./login-admin";
 import { randomBytes, createHash } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { Client } from "pg";
@@ -53,10 +54,7 @@ test("Owner verifies KU ID admin operations, suspension, secret rotation and aud
         })
       ).status(),
     ).toBe(401);
-    const login = await page.request.post("/api/admin/login", {
-      headers: { Origin: origin },
-      data: { email, password },
-    });
+    const login=await loginAdmin(page.request,origin,email!,password!)
     expect(login.status()).toBe(200);
     const adminToken = login
       .headers()
@@ -75,7 +73,7 @@ test("Owner verifies KU ID admin operations, suspension, secret rotation and aud
     await expect(page.getByText("@" + username)).toBeVisible();
     const shot = async (name: string) =>
       page.screenshot({
-        path: "docs/blueprint/v4.2/screenshots/" + name + ".png",
+        path: "docs/blueprint/v4.2.1/screenshots/" + name + ".png",
         mask: [page.locator("td span.muted")],
         fullPage: true,
       });
@@ -122,6 +120,9 @@ test("Owner verifies KU ID admin operations, suspension, secret rotation and aud
     const created = await post(client);
     expect(created.status()).toBe(200);
     const secret = (await created.json()).data.secret;
+    const native=await post({...client, id:product+"-android",name:"Native QA",kind:"native",platform:"android",environment:"staging"})
+    expect(native.status()).toBe(200)
+    expect((await native.json()).data.secret).toBeUndefined()
     expect(typeof secret).toBe("string");
     await page.goto("/admin/applications");
     await expect(page.getByText("測試應用", { exact: true })).toBeVisible();

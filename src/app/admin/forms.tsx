@@ -14,13 +14,14 @@ async function send(url: string, payload?: unknown, csrf?: string, file?: File) 
   if (csrf) headers.set("X-CSRF-Token", csrf);
   if (!file && payload !== undefined) headers.set("Content-Type", "application/json");
   const response = await fetch(url, { method: "POST", headers, body: file ?? (payload === undefined ? undefined : JSON.stringify(payload)) });
-  if (response.ok) return await response.json() as { data?: { id?: string } };
+  if (response.ok) return await response.json() as { data?: { id?: string;kind?:string;codes?:string[];qr?:string } };
   const result = await response.json().catch(() => null) as { error?: { message?: string } } | null;
   throw new Error(result?.error?.message || "操作未完成，請稍後再試。");
 }
 
 export function Login() {
   const router = useRouter();
+  const [qr,setQr]=useState(''),[challenge,ask]=useState(false),[codes,save]=useState<string[]>([]);
   const [message, setMessage] = useState("");
   const [pending, setPending] = useState(false);
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -29,7 +30,9 @@ export function Login() {
     setMessage("");
     const data = new FormData(event.currentTarget);
     try {
-      await send("/api/admin/login", { email: data.get("email"), password: data.get("password") });
+      const {data:result}=await send("/api/admin/login", { email: data.get("email"), password: data.get("password"), code:data.get("code")||undefined });
+      if(result?.kind){setQr(result.qr||"");ask(true);setPending(false);return}
+      if(result?.codes){save(result.codes);setPending(false);return}
       router.replace("/admin");
       router.refresh();
     } catch (error) {
@@ -37,9 +40,14 @@ export function Login() {
       setPending(false);
     }
   }
+  if(codes.length)return <div style={{overflowWrap:"anywhere"}}><h2>保存一次性復原碼</h2><p>僅顯示一次，請妥善離線保管。</p>{codes.map(c=><p key={c}><code>{c}</code></p>)}<button className="admin-primary" onClick={()=>{router.replace("/admin");router.refresh()}}>已保存，繼續</button></div>
   return <form className="admin-form" onSubmit={submit}>
     <label>電子郵件<input type="email" name="email" autoComplete="username" maxLength={254} required /></label>
     <label>密碼<input type="password" name="password" autoComplete="current-password" maxLength={128} required /></label>
+    {qr&&<div><p>請在十分鐘內以驗證器掃描 QR Code，再輸入六位數驗證碼。</p>
+    {/* eslint-disable-next-line @next/next/no-img-element */}
+    <img src={qr} style={{maxWidth:"100%"}} alt="管理員 MFA QR Code"/></div>}
+    {challenge&&<label>驗證碼或一次性復原碼<input name="code" required autoComplete="one-time-code" maxLength={64}/></label>}
     <button className="admin-primary" disabled={pending}>{pending ? "登入中…" : "登入"}</button>
     <p role="alert">{message}</p>
   </form>;

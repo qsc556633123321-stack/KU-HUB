@@ -1,3 +1,4 @@
+import { requiresFactor,verifyFactor } from "./admin-factor";
 import { createHash, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 import { promisify } from "node:util";
 import { z } from "zod";
@@ -83,10 +84,10 @@ async function cookieToken() {
 export async function currentAdmin() {
   const token = await cookieToken();
   if (!token) return null;
-  const [admin] = await getDb().select(publicAdmin).from(sessions)
+  const [admin] = await getDb().select({ ...publicAdmin,sessionId:sessions.id,mfa:sql<boolean>`sessions.mfa_at is not null`,freshMfa:sql<boolean>`coalesce(sessions.mfa_at>now()-interval '15 minutes',false)` }).from(sessions)
     .innerJoin(admins, eq(admins.id, sessions.adminId))
     .where(and(eq(sessions.tokenHash, credentialHash(token)), gt(sessions.expiresAt, new Date()), isNull(admins.disabledAt)));
-  return admin ? { ...admin, csrf: csrfFor(token) } : null;
+  return admin && (admin.mfa||!requiresFactor(admin.role)) ? { ...admin, csrf: csrfFor(token) } : null;
 }
 
 export function verifyMutation(request: Request, csrf: string) {
@@ -101,7 +102,7 @@ export async function revokeSession() {
 }
 
 const windowMs = 15 * 60 * 1000;
-async function reserveLogin(emailKey: string) {
+export async function reserveLogin(emailKey: string) {
   return getDb().transaction(async (tx) => {
     // Serialize reservation across instances and limit anonymous attempts without trusting proxy headers.
     await tx.execute(sql`select pg_advisory_xact_lock(447110)`);
@@ -121,7 +122,7 @@ async function reserveLogin(emailKey: string) {
   });
 }
 
-export async function authenticate(email: string, password: string) {
+export async function authenticate(email: string, password: string, code?:string) {
   const db = getDb();
   const emailKey = credentialHash(email);
   if (!await reserveLogin(emailKey)) return { kind: "limited" } as const;
@@ -138,13 +139,16 @@ export async function authenticate(email: string, password: string) {
       eq(admins.id, candidate.id), eq(admins.passwordHash, candidate.passwordHash), isNull(admins.disabledAt),
     ));
     if (!active) return { kind: "invalid" } as const;
+    const factor=await verifyFactor(tx,active,code);
+    if(factor.kind!=="verified"&&factor.kind!=="skip")return factor;
     await tx.insert(sessions).values({
       adminId: active.id, tokenHash: credentialHash(token),
       expiresAt: new Date(Date.now() + sessionSeconds * 1000),
     });
+    if(factor.kind==="verified")await tx.execute(sql`update sessions set mfa_at=now() where token_hash=${credentialHash(token)}`);
     await tx.delete(loginAttempts).where(eq(loginAttempts.key, emailKey));
     await tx.delete(sessions).where(sql`${sessions.expiresAt} <= now()`);
-    return { kind: "authenticated", admin: active, token } as const;
+    return { kind: "authenticated", admin: active, token,codes:factor.kind==="verified"?factor.codes:undefined } as const;
   });
 }
 
