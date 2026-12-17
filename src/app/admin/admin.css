@@ -33,3 +33,10 @@
 .admin-stats article strong { display:block; margin-top:.3rem; font-variant-numeric:tabular-nums; }
 .admin-sidebar a { border-radius:8px; padding:4px 7px; }
 .admin-sidebar a:hover,.admin-sidebar a:focus-visible { background:var(--surface-alt); }
+.identity-admin {overflow-wrap:anywhere}
+.identity-admin input,.identity-admin select,.identity-admin textarea {min-width:0;color:var(--ink);border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.identity-admin :is(label,.admin-filter,.admin-form,.admin-form fieldset) {min-width:0;max-width:100%}
+.identity-admin summary {cursor:pointer;padding:.5rem 0}
+.identity-admin table {min-width:38rem}
+.identity-admin .admin-form {max-width:36rem}
+.identity-admin .admin-panel {background:var(--surface)}

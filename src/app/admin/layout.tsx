@@ -12,6 +12,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       {admin && <>
         <nav aria-label="管理功能">
           <Link href="/admin">總覽</Link>
+          {["admin","owner"].includes(admin.role)&&<Link href="/admin/users">會員管理</Link>}
+          {admin.role==="owner"&&<Link href="/admin/applications">應用程式</Link>}
           {(Object.keys(modules) as Module[]).filter((item) =>
             item === "admins" ? admin.role === "owner" : item !== "audit" || ["admin", "owner"].includes(admin.role)
           ).map((item) => <Link key={item} href={`/admin/${item}`}>{modules[item]}</Link>)}
@@ -23,3 +25,4 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     <section className="admin-main">{children}</section>
   </div>;
 }
+

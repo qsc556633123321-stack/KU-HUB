@@ -13,6 +13,7 @@ const navigation = [
   ["/updates", "開發動態"],
   ["/status", "服務狀態"],
   ["/assistant", "KU AI"],
+  ["/account", "KU ID"],
 ] as const;
 
 function currentPage(path: string, href: string) {
@@ -45,7 +46,7 @@ export default function Shell({ children, assistant, brand = "KUHUB", contact, b
   const [expandedPath, setExpandedPath] = useState<string | null>(null);
   const [openAssistant, setOpenAssistant] = useState(false);
   const expanded = expandedPath === path;
-  if (path === "/admin" || path.startsWith("/admin/")) return children;
+  if (path === "/account" || path.startsWith("/account/") || path === "/admin" || path.startsWith("/admin/")) return children;
 
   return (
     <>
@@ -95,3 +96,4 @@ export default function Shell({ children, assistant, brand = "KUHUB", contact, b
     </>
   );
 }
+
