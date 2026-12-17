@@ -11,7 +11,7 @@ test("KU ID registration, responsive account, recovery and MFA", async ({
   test.setTimeout(120000);
   const name = "demo" + randomBytes(4).toString("hex");
   const email = name + "@example.test";
-  let password = randomBytes(20).toString("hex");
+  let password = "a!" + randomBytes(3).toString("hex");
   const field = (n: string) => page.locator('input[name="' + n + '"]:visible');
   const click = (name: string) =>
     page.getByRole("button", { name, exact: true }).click();
@@ -63,12 +63,12 @@ test("KU ID registration, responsive account, recovery and MFA", async ({
   expect(generated).toMatch(/^[a-f0-9]{32}$/);
   await expect(field("confirm")).toHaveValue(generated);
   await expect(page.getByText(/已填入兩欄/)).toBeVisible();
-  await field("password").fill("river wind kit");
+  await field("password").fill("seabird");
   await expect(page.getByText("還差 1 個字元")).toBeVisible();
   await expect(page.getByText("兩次輸入的密碼不一致")).toBeVisible();
-  await field("password").fill("123456789012345");
+  await field("password").fill("12345678");
   await expect(page.getByText(/容易猜到/)).toBeVisible();
-  await field("password").fill("river wind kite");
+  await field("password").fill("seabirds");
   await expect(page.getByText("符合密碼規則")).toBeVisible();
   await field("username").fill(name);
   await field("email").fill(email);
@@ -117,12 +117,22 @@ test("KU ID registration, responsive account, recovery and MFA", async ({
     await widths();
   }
   await shot("security");
+  const change = page.locator("details").filter({ has: page.locator('input[name="newPassword"]') });
+  await change.locator("summary").click();
+  await change.locator('input[name="password"]').fill(password);
+  password = "c!" + randomBytes(3).toString("hex");
+  await field("newPassword").fill(password);
+  await field("confirm").fill(password);
+  await click("確認修改密碼");
+  await page.waitForURL("**/account/login");
+  await signIn();
+  await expect(page.locator(".kid-stats")).toBeVisible();
   await go("/forgot");
   await field("email").fill(email);
   await click("寄送連結");
   await expect(page.locator(".kid-notice")).toBeVisible();
   await link("reset");
-  password = randomBytes(19).toString("hex");
+  password = "b!" + randomBytes(3).toString("hex");
   await field("password").fill(password);
   await field("confirm").fill(password);
   await click("重設密碼");

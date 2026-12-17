@@ -1,5 +1,5 @@
 // Used only for new member passwords. Existing credentials must remain usable.
-export const minPassword = 15;
+export const minPassword = 8;
 export const maxPassword = 128;
 
 export function passwordIssue(value: string): string {
@@ -11,8 +11,10 @@ export function passwordIssue(value: string): string {
     normalized.length < 4 ||
     /^(.{1,8})\1+$/u.test(normalized) ||
     "1234567890".repeat(14).includes(normalized) ||
+    "0987654321".repeat(14).includes(normalized) ||
+    "qwertyuiopasdfghjklzxcvbnm".includes(normalized) ||
     "abcdefghijklmnopqrstuvwxyz".repeat(6).includes(normalized) ||
-    /^(?:password|qwerty|letmein|iloveyou|kuhub)[\d!@#$._-]*$/.test(normalized)
+    /^(?:password|p@ssw0rd|passw0rd|qwerty|letmein|iloveyou|kuhub|admin|welcome|abc|abcd|1q2w3e4r|1qaz2wsx)[\d!@#$._-]*$/.test(normalized)
   )
     return "這組密碼容易猜到，請換一組。";
   return "";

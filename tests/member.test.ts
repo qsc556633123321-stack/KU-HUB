@@ -51,6 +51,10 @@ test.skipIf(!isolated)(
     expect(
       (await post("register", form, "", "https://evil.invalid")).status,
     ).toBe(403);
+    const short = "seven!7";
+    expect(
+      (await post("register", { ...form, password: short, confirm: short })).status,
+    ).toBe(400);
     expect((await post("register", form)).status).toBe(200);
     const token = latest();
     expect((await post("register", form)).status).toBe(200);
