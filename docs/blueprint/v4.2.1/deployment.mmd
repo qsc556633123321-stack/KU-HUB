@@ -1,0 +1,2 @@
+flowchart LR
+ N0["HTTPS 入口"] --> N1["Traefik 分流"] --> N2["Web 或 Provider"] --> N3["各自連線池"] --> N4["專用 PostgreSQL"]

@@ -1,4 +1,10 @@
-# KUHUB V4.2.0 RC · KU ID
+# KUHUB V4.2.1 Release Candidate
+
+[交付與截圖](docs/V4.2.1_DEVELOPMENT_REPORT.md) · [測試](docs/V4.2.1_TEST_RESULTS.md) · [管理員指南](docs/V4.2.1_ADMIN_GUIDE.md) · [部署前限制](docs/V4.2.1_KNOWN_ISSUES.md)
+
+本機會員入口 /account，授權後台 /admin/access。首次管理員登入需設定 TOTP。預覽資料庫單獨運行時可用 npm run preview:web 啟動其餘服務。預覽運行期間請勿重新建置。
+
+## V4.2.0 歷史基線
 
 KU ID 提供會員、MFA、產品綁定及 OpenID Connect。見 [交付報告](docs/V4.2_DEVELOPMENT_REPORT.md)、[測試](docs/V4.2_TEST_RESULTS.md)、[藍圖和截圖](docs/blueprint/v4.2/evidence-index.md)、[部署檢查](docs/V4.2_DEPLOYMENT.md)。本機候選版本，未部署。
 

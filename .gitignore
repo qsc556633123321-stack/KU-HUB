@@ -11,3 +11,7 @@ next-env.d.ts
 .kuhub-preview/
 # Local file storage and isolated embedded PostgreSQL state
 .kuhub-storage/
+
+# Exclude transient authentication screenshots
+/docs/blueprint/v4.2.1/screenshots/mfa.png
+/docs/blueprint/v4.2.1/screenshots/verify.png
