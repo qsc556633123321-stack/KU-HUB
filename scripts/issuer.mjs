@@ -217,6 +217,13 @@ async function handle(req, res) {
     res.writeHead(400).end();
     return;
   }
+  if (url.pathname === "/favicon.ico") {
+    res.setHeader("Content-Type", "image/svg+xml");
+    res.end(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="8" fill="#5744ae"/><path fill="none" stroke="white" stroke-width="3" d="M8 7v18m10-18-9 9 9 9m6-12v12m0-18v3"/></svg>',
+    );
+    return;
+  }
   if (url.pathname === "/ready") {
     await sql("select 1");
     res.end("ok");

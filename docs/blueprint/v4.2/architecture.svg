@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 884" width="1280" height="884" role="img" aria-labelledby="title desc" font-family="Inter,Segoe UI,Microsoft JhengHei,sans-serif"><title id="title">KUHUB × KU ID 平台架構</title><desc id="desc">本機實作　·　產品透過標準授權流程跨站登入，管理員保留獨立信任邊界。</desc>
+<defs><marker id="arrow" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0 0L9 4L0 8Z" fill="#87e3cf"/></marker></defs>
+<rect width="100%" height="100%" rx="24" fill="#10111e"/><rect x="48" y="45" width="10" height="72" rx="5" fill="#87e3cf"/>
+<text x="77" y="73" text-anchor="start" fill="#f4f5ff" font-size="32" font-weight="700">KUHUB × KU ID 平台架構</text>
+<text x="77" y="113" text-anchor="start" fill="#b4bed3" font-size="20" font-weight="500">本機實作　·　產品透過標準授權流程跨站登入，管理員保留獨立信任邊界。</text>
+<text x="1228" y="67" text-anchor="end" fill="#c0b7ff" font-size="20" font-weight="650">KU ID   /   V4.2.0</text>
+<text x="48" y="171" text-anchor="start" fill="#87e3cf" font-size="17" font-weight="620">01　使用者入口</text>
+<rect x="48" y="188" width="382.6666666666667" height="96" rx="16" fill="#191e30" stroke="#38425a"/>
+<text x="239.33333333333334" y="226" text-anchor="middle" fill="#f4f5ff" font-size="22" font-weight="680">KUHUB</text>
+<text x="239.33333333333334" y="262" text-anchor="middle" fill="#b4bed3" font-size="17" font-weight="500">公開網站、產品與下載中心</text>
+<rect x="448.6666666666667" y="188" width="382.6666666666667" height="96" rx="16" fill="#191e30" stroke="#38425a"/>
+<text x="640" y="226" text-anchor="middle" fill="#f4f5ff" font-size="22" font-weight="680">KU ID</text>
+<text x="640" y="262" text-anchor="middle" fill="#b4bed3" font-size="17" font-weight="500">登入、會員中心與授權管理</text>
+<rect x="849.3333333333334" y="188" width="382.6666666666667" height="96" rx="16" fill="#191e30" stroke="#38425a"/>
+<text x="1040.6666666666667" y="226" text-anchor="middle" fill="#f4f5ff" font-size="22" font-weight="680">中央管理後台</text>
+<text x="1040.6666666666667" y="262" text-anchor="middle" fill="#b4bed3" font-size="17" font-weight="500">Owner、Admin、Editor、Viewer</text>
+<path d="M640 284v66" stroke="#87e3cf" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="48" y="340" text-anchor="start" fill="#87e3cf" font-size="17" font-weight="620">02　服務程序</text>
+<rect x="48" y="357" width="382.6666666666667" height="96" rx="16" fill="#272747" stroke="#6e68a1"/>
+<text x="239.33333333333334" y="395" text-anchor="middle" fill="#c0b7ff" font-size="22" font-weight="680">Next.js standalone</text>
+<text x="239.33333333333334" y="431" text-anchor="middle" fill="#b4bed3" font-size="17" font-weight="500">內容、會員 API、後台 API</text>
+<rect x="448.6666666666667" y="357" width="382.6666666666667" height="96" rx="16" fill="#272747" stroke="#6e68a1"/>
+<text x="640" y="395" text-anchor="middle" fill="#c0b7ff" font-size="22" font-weight="680">oidc-provider</text>
+<text x="640" y="431" text-anchor="middle" fill="#b4bed3" font-size="17" font-weight="500">授權、同意、簽發及 UserInfo</text>
+<rect x="849.3333333333334" y="357" width="382.6666666666667" height="96" rx="16" fill="#272747" stroke="#6e68a1"/>
+<text x="1040.6666666666667" y="395" text-anchor="middle" fill="#c0b7ff" font-size="22" font-weight="680">本機測試程序</text>
+<text x="1040.6666666666667" y="431" text-anchor="middle" fill="#b4bed3" font-size="17" font-weight="500">Demo A、Demo B 與郵件收件箱</text>
+<path d="M640 453v66" stroke="#87e3cf" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="48" y="509" text-anchor="start" fill="#87e3cf" font-size="17" font-weight="620">03　模組</text>
+<rect x="48" y="526" width="382.6666666666667" height="96" rx="16" fill="#191e30" stroke="#38425a"/>
+<text x="239.33333333333334" y="564" text-anchor="middle" fill="#f4f5ff" font-size="22" font-weight="680">V4.1 平台</text>
+<text x="239.33333333333334" y="600" text-anchor="middle" fill="#b4bed3" font-size="17" font-weight="500">內容、管理權限、媒體與版本</text>
+<rect x="448.6666666666667" y="526" width="382.6666666666667" height="96" rx="16" fill="#191e30" stroke="#38425a"/>
+<text x="640" y="564" text-anchor="middle" fill="#f4f5ff" font-size="22" font-weight="680">KU ID 核心</text>
+<text x="640" y="600" text-anchor="middle" fill="#b4bed3" font-size="17" font-weight="500">會員、工作階段、MFA 與通知</text>
+<rect x="849.3333333333334" y="526" width="382.6666666666667" height="96" rx="16" fill="#191e30" stroke="#38425a"/>
+<text x="1040.6666666666667" y="564" text-anchor="middle" fill="#f4f5ff" font-size="22" font-weight="680">OIDC Adapter</text>
+<text x="1040.6666666666667" y="600" text-anchor="middle" fill="#b4bed3" font-size="17" font-weight="500">Client、授權、權杖與產品映射</text>
+<path d="M640 622v66" stroke="#87e3cf" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="48" y="678" text-anchor="start" fill="#87e3cf" font-size="17" font-weight="620">04　資料與儲存</text>
+<rect x="48" y="695" width="583" height="96" rx="16" fill="#191e30" stroke="#38425a"/>
+<text x="339.5" y="733" text-anchor="middle" fill="#f4f5ff" font-size="22" font-weight="680">PostgreSQL</text>
+<text x="339.5" y="769" text-anchor="middle" fill="#b4bed3" font-size="17" font-weight="500">共用資料庫，管理員與會員使用獨立資料表</text>
+<rect x="649" y="695" width="583" height="96" rx="16" fill="#191e30" stroke="#38425a"/>
+<text x="940.5" y="733" text-anchor="middle" fill="#f4f5ff" font-size="22" font-weight="680">媒體與下載檔案</text>
+<text x="940.5" y="769" text-anchor="middle" fill="#b4bed3" font-size="17" font-weight="500">本機儲存或 S3 介面，真實 S3 待驗收</text>
+<path d="M48 819H1232" stroke="#353e54"/>
+<text x="48" y="857" text-anchor="start" fill="#b4bed3" font-size="18" font-weight="500">本機示範產品僅在記憶體保存測試帳號和登入狀態。KU AI 尚未正式接入。</text>
+</svg>

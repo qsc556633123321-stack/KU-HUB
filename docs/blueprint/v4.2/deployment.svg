@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 884" width="1280" height="884" role="img" aria-labelledby="title desc" font-family="Inter,Segoe UI,Microsoft JhengHei,sans-serif"><title id="title">從本機驗收到正式環境</title><desc id="desc">部署規劃　·　目前以 loopback 執行。正式網域、代理、憑證與持久化仍需驗收。</desc>
+<defs><marker id="arrow" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0 0L9 4L0 8Z" fill="#87e3cf"/></marker></defs>
+<rect width="100%" height="100%" rx="24" fill="#10111e"/><rect x="48" y="45" width="10" height="72" rx="5" fill="#87e3cf"/>
+<text x="77" y="73" text-anchor="start" fill="#f4f5ff" font-size="32" font-weight="700">從本機驗收到正式環境</text>
+<text x="77" y="113" text-anchor="start" fill="#b4bed3" font-size="20" font-weight="500">部署規劃　·　目前以 loopback 執行。正式網域、代理、憑證與持久化仍需驗收。</text>
+<text x="1228" y="67" text-anchor="end" fill="#c0b7ff" font-size="20" font-weight="650">KU ID   /   V4.2.0</text>
+<text x="48" y="171" text-anchor="start" fill="#87e3cf" font-size="17" font-weight="620">01　公開入口（規劃）</text>
+<rect x="48" y="188" width="583" height="96" rx="16" fill="#191e30" stroke="#38425a"/>
+<text x="339.5" y="226" text-anchor="middle" fill="#f4f5ff" font-size="22" font-weight="680">kuhub.net</text>
+<text x="339.5" y="262" text-anchor="middle" fill="#b4bed3" font-size="17" font-weight="500">品牌站與既有公開 API</text>
+<rect x="649" y="188" width="583" height="96" rx="16" fill="#191e30" stroke="#38425a"/>
+<text x="940.5" y="226" text-anchor="middle" fill="#f4f5ff" font-size="22" font-weight="680">id.kuhub.net</text>
+<text x="940.5" y="262" text-anchor="middle" fill="#b4bed3" font-size="17" font-weight="500">帳號頁、會員 API、OIDC 同主機</text>
+<path d="M640 284v66" stroke="#87e3cf" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="48" y="340" text-anchor="start" fill="#87e3cf" font-size="17" font-weight="620">02　TLS 與路由（待驗收）</text>
+<rect x="48" y="357" width="1184" height="96" rx="16" fill="#272747" stroke="#6e68a1"/>
+<text x="640" y="395" text-anchor="middle" fill="#c0b7ff" font-size="22" font-weight="680">Cloudflare 與 Traefik</text>
+<text x="640" y="431" text-anchor="middle" fill="#b4bed3" font-size="17" font-weight="500">限制可信代理、保留正確 Host 與 HTTPS 協議，禁止快取帳號、授權及管理端點</text>
+<path d="M640 453v66" stroke="#87e3cf" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="48" y="509" text-anchor="start" fill="#87e3cf" font-size="17" font-weight="620">03　服務（本機已實作）</text>
+<rect x="48" y="526" width="382.6666666666667" height="96" rx="16" fill="#191e30" stroke="#38425a"/>
+<text x="239.33333333333334" y="564" text-anchor="middle" fill="#f4f5ff" font-size="22" font-weight="680">Next.js</text>
+<text x="239.33333333333334" y="600" text-anchor="middle" fill="#b4bed3" font-size="17" font-weight="500">本機 32200 · /api/ready</text>
+<rect x="448.6666666666667" y="526" width="382.6666666666667" height="96" rx="16" fill="#191e30" stroke="#38425a"/>
+<text x="640" y="564" text-anchor="middle" fill="#f4f5ff" font-size="22" font-weight="680">KU ID Provider</text>
+<text x="640" y="600" text-anchor="middle" fill="#b4bed3" font-size="17" font-weight="500">本機 32201 · /ready</text>
+<rect x="849.3333333333334" y="526" width="382.6666666666667" height="96" rx="16" fill="#191e30" stroke="#38425a"/>
+<text x="1040.6666666666667" y="564" text-anchor="middle" fill="#f4f5ff" font-size="22" font-weight="680">通知</text>
+<text x="1040.6666666666667" y="600" text-anchor="middle" fill="#b4bed3" font-size="17" font-weight="500">本機收件箱，正式環境改接 SMTPS</text>
+<path d="M640 622v66" stroke="#87e3cf" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="48" y="678" text-anchor="start" fill="#87e3cf" font-size="17" font-weight="620">04　持久化（規劃）</text>
+<rect x="48" y="695" width="382.6666666666667" height="96" rx="16" fill="#191e30" stroke="#38425a"/>
+<text x="239.33333333333334" y="733" text-anchor="middle" fill="#f4f5ff" font-size="22" font-weight="680">PostgreSQL</text>
+<text x="239.33333333333334" y="769" text-anchor="middle" fill="#b4bed3" font-size="17" font-weight="500">增量 Migration 與定期還原演練</text>
+<rect x="448.6666666666667" y="695" width="382.6666666666667" height="96" rx="16" fill="#191e30" stroke="#38425a"/>
+<text x="640" y="733" text-anchor="middle" fill="#f4f5ff" font-size="22" font-weight="680">媒體儲存</text>
+<text x="640" y="769" text-anchor="middle" fill="#b4bed3" font-size="17" font-weight="500">持久卷或 S3 相容物件儲存</text>
+<rect x="849.3333333333334" y="695" width="382.6666666666667" height="96" rx="16" fill="#191e30" stroke="#38425a"/>
+<text x="1040.6666666666667" y="733" text-anchor="middle" fill="#f4f5ff" font-size="22" font-weight="680">安全設定</text>
+<text x="1040.6666666666667" y="769" text-anchor="middle" fill="#b4bed3" font-size="17" font-weight="500">密鑰、簽章與 Cookie 金鑰分開備份</text>
+<path d="M48 819H1232" stroke="#353e54"/>
+<text x="48" y="857" text-anchor="start" fill="#b4bed3" font-size="18" font-weight="500">Provider 與帳號站必須同主機。正式環境須適配反向代理路由，排除兩個 Demo 產品和測試收件箱。</text>
+</svg>

@@ -1,14 +1,14 @@
 import { identityEnv, startId } from "./local-id.mjs";
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import EmbeddedPostgres from "embedded-postgres";
 
 const base = resolve(".kuhub-preview");
-const databaseDir = resolve(base, "pg42");
+const databaseDir = resolve(base, "pg42rc");
 const environmentFile = resolve(base, "runtime42.env");
-const dbPort = 55443;
+const dbPort = 55445;
 const webPort = 32200;
 mkdirSync(base, { recursive: true });
 if (!existsSync(environmentFile)) {
@@ -36,7 +36,9 @@ const postgres = new EmbeddedPostgres({
   persistent: true,
   initdbFlags: ["--encoding=UTF8", "--locale=C"],
   postgresFlags: ["-h", "127.0.0.1"],
-  onLog: () => {},
+  onLog: (message) => {
+    if (/FATAL|PANIC/.test(message)) console.error(message.split("\n")[0]);
+  },
   onError: (error) => console.error(String(error).split("\n")[0]),
 });
 let child, stopId;
@@ -47,7 +49,21 @@ async function stop() {
   stopping = true;
   stopId?.();
   child?.kill();
-  if (started) await postgres.stop();
+  if (started) {
+    const control = resolve(
+      "node_modules/@embedded-postgres/windows-x64/native/bin/pg_ctl.exe",
+    );
+    if (process.platform === "win32" && existsSync(control)) {
+      // Wait for PostgreSQL to flush WAL and release Windows shared memory before Node exits.
+      const result = spawnSync(
+        control,
+        ["-D", databaseDir, "-m", "fast", "-w", "-t", "20", "stop"],
+        { windowsHide: true, stdio: "inherit" },
+      );
+      if (result.status !== 0)
+        console.error("Check local database before restarting.");
+    } else await postgres.stop();
+  }
 }
 for (const signal of ["SIGINT", "SIGTERM"])
   process.once(signal, () => void stop());
@@ -68,7 +84,11 @@ function run(script, ...args) {
 try {
   if (!existsSync(resolve(databaseDir, "PG_VERSION")))
     await postgres.initialise();
-  await postgres.start();
+  await postgres.start().catch(() => {
+    throw Error(
+      "Local PostgreSQL failed to start. Check for an existing preview on 55445.",
+    );
+  });
   started = true;
   const runtime = "node_modules/tsx/dist/cli.mjs";
   console.log("Local PostgreSQL listening on 127.0.0.1:" + dbPort);
@@ -78,8 +98,10 @@ try {
     PORT: String(webPort),
   });
   process.env.KUHUB_STORAGE_DIR = resolve(base, "media42");
-  stopId = await startId(process.env);
-  await run("scripts/start-standalone.mjs");
+  if (!process.argv.includes("--check")) {
+    stopId = await startId(process.env);
+    await run("scripts/start-standalone.mjs");
+  }
 } finally {
   await stop();
 }

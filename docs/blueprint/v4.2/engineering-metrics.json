@@ -1,0 +1,39 @@
+{
+  "version": "4.2.0-rc.1",
+  "environment": "Windows, Node 24.14, embedded PostgreSQL 17, Edge",
+  "vitest": {
+    "passed": 42,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 7.04
+  },
+  "playwright": {
+    "passed": 14,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 27.3
+  },
+  "accountWidths": [
+    320,
+    375,
+    390,
+    430,
+    768,
+    1024,
+    1280,
+    1440,
+    1920
+  ],
+  "qa": {
+    "standaloneReadyMs": 771,
+    "firstCatalogMs": 283,
+    "webWorkingSetMiB": 147.6
+  },
+  "preview": {
+    "webMiB": 126.7,
+    "providerMiB": 92,
+    "demosAndMailboxMiB": 74.9
+  },
+  "standaloneBytesWithPublicAndStatic": 30023742,
+  "catalogProjects": 10
+}

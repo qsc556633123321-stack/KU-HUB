@@ -12,7 +12,7 @@ process.loadEnvFile(
   fresh ? ".kuhub-preview/runtime42.env" : ".kuhub-preview/runtime.env",
 );
 const source = new URL(process.env.DATABASE_URL);
-assert.equal(source.host, fresh ? "127.0.0.1:55443" : "127.0.0.1:55441");
+assert.equal(source.host, fresh ? "127.0.0.1:55445" : "127.0.0.1:55441");
 assert.equal(source.username, "kuhub");
 const database = `kuhub_qa_${randomBytes(8).toString("hex")}`;
 const port = 32142;

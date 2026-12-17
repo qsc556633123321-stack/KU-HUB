@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 1184" width="1280" height="1184" role="img" aria-labelledby="title desc" font-family="Inter,Segoe UI,Microsoft JhengHei,sans-serif"><title id="title">既有產品帳號綁定</title><desc id="desc">本機流程　·　先驗證產品端控制權，再於 KU ID 重新驗證並確認。</desc>
+<defs><marker id="arrow" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0 0L9 4L0 8Z" fill="#87e3cf"/></marker></defs>
+<rect width="100%" height="100%" rx="24" fill="#10111e"/><rect x="48" y="45" width="10" height="72" rx="5" fill="#87e3cf"/>
+<text x="77" y="73" text-anchor="start" fill="#f4f5ff" font-size="32" font-weight="700">既有產品帳號綁定</text>
+<text x="77" y="113" text-anchor="start" fill="#b4bed3" font-size="20" font-weight="500">本機流程　·　先驗證產品端控制權，再於 KU ID 重新驗證並確認。</text>
+<text x="1228" y="67" text-anchor="end" fill="#c0b7ff" font-size="20" font-weight="650">KU ID   /   V4.2.0</text>
+<rect x="56" y="155" width="280" height="58" rx="16" fill="#191e30" stroke="#38425a"/>
+<text x="196" y="192" text-anchor="middle" fill="#f4f5ff" font-size="20" font-weight="650">會員瀏覽器</text>
+<path d="M196 214V1099" stroke="#596683" stroke-dasharray="6 5"/>
+<rect x="352" y="155" width="280" height="58" rx="16" fill="#191e30" stroke="#38425a"/>
+<text x="492" y="192" text-anchor="middle" fill="#f4f5ff" font-size="20" font-weight="650">產品服務</text>
+<path d="M492 214V1099" stroke="#596683" stroke-dasharray="6 5"/>
+<rect x="648" y="155" width="280" height="58" rx="16" fill="#272747" stroke="#6e68a1"/>
+<text x="788" y="192" text-anchor="middle" fill="#c0b7ff" font-size="20" font-weight="650">KUHUB API</text>
+<path d="M788 214V1099" stroke="#596683" stroke-dasharray="6 5"/>
+<rect x="944" y="155" width="280" height="58" rx="16" fill="#191e30" stroke="#38425a"/>
+<text x="1084" y="192" text-anchor="middle" fill="#f4f5ff" font-size="20" font-weight="650">PostgreSQL</text>
+<path d="M1084 214V1099" stroke="#596683" stroke-dasharray="6 5"/>
+<path d="M196 270H492" stroke="#87e3cf" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="48" y="270" text-anchor="start" fill="#b4bed3" font-size="16" font-weight="550">01</text>
+<text x="344" y="258" text-anchor="middle" fill="#f4f5ff" font-size="17" font-weight="530">登入既有產品帳號</text>
+<path d="M196 336H492" stroke="#87e3cf" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="48" y="336" text-anchor="start" fill="#b4bed3" font-size="16" font-weight="550">02</text>
+<text x="344" y="324" text-anchor="middle" fill="#f4f5ff" font-size="17" font-weight="530">完成 KU ID 授權後提出綁定</text>
+<path d="M492 402H788" stroke="#87e3cf" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="48" y="402" text-anchor="start" fill="#b4bed3" font-size="16" font-weight="550">03</text>
+<text x="640" y="390" text-anchor="middle" fill="#f4f5ff" font-size="17" font-weight="530">Bearer、Client 憑證及帳號</text>
+<path d="M788 468H1084" stroke="#87e3cf" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="48" y="468" text-anchor="start" fill="#b4bed3" font-size="16" font-weight="550">04</text>
+<text x="936" y="456" text-anchor="middle" fill="#f4f5ff" font-size="17" font-weight="530">驗證權杖與授權，建立要求</text>
+<path d="M788 534H492" stroke="#87e3cf" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="48" y="534" text-anchor="start" fill="#b4bed3" font-size="16" font-weight="550">05</text>
+<text x="640" y="522" text-anchor="middle" fill="#f4f5ff" font-size="17" font-weight="530">接受短效要求</text>
+<path d="M492 600H196" stroke="#87e3cf" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="48" y="600" text-anchor="start" fill="#b4bed3" font-size="16" font-weight="550">06</text>
+<text x="344" y="588" text-anchor="middle" fill="#f4f5ff" font-size="17" font-weight="530">導向已連結產品</text>
+<path d="M196 666H788" stroke="#87e3cf" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="48" y="666" text-anchor="start" fill="#b4bed3" font-size="16" font-weight="550">07</text>
+<text x="492" y="654" text-anchor="middle" fill="#f4f5ff" font-size="17" font-weight="530">讀取本人待確認的產品與帳號</text>
+<path d="M196 732H788" stroke="#87e3cf" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="48" y="732" text-anchor="start" fill="#b4bed3" font-size="16" font-weight="550">08</text>
+<text x="492" y="720" text-anchor="middle" fill="#f4f5ff" font-size="17" font-weight="530">確認並重新驗證，或取消要求</text>
+<path d="M788 798H1084" stroke="#87e3cf" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="48" y="798" text-anchor="start" fill="#b4bed3" font-size="16" font-weight="550">09</text>
+<text x="936" y="786" text-anchor="middle" fill="#f4f5ff" font-size="17" font-weight="530">消耗要求，唯一約束防衝突</text>
+<path d="M788 864H196" stroke="#87e3cf" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="48" y="864" text-anchor="start" fill="#b4bed3" font-size="16" font-weight="550">10</text>
+<text x="492" y="852" text-anchor="middle" fill="#f4f5ff" font-size="17" font-weight="530">回傳成功或衝突，成功時另行通知</text>
+<path d="M196 930H788" stroke="#87e3cf" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="48" y="930" text-anchor="start" fill="#b4bed3" font-size="16" font-weight="550">11</text>
+<text x="492" y="918" text-anchor="middle" fill="#f4f5ff" font-size="17" font-weight="530">解除綁定前再次驗證</text>
+<path d="M788 996H1084" stroke="#87e3cf" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="48" y="996" text-anchor="start" fill="#b4bed3" font-size="16" font-weight="550">12</text>
+<text x="936" y="984" text-anchor="middle" fill="#f4f5ff" font-size="17" font-weight="530">僅在有其他登入方式時移除</text>
+<path d="M788 1062H196" stroke="#87e3cf" stroke-width="1.8" marker-end="url(#arrow)"/>
+<text x="48" y="1062" text-anchor="start" fill="#b4bed3" font-size="16" font-weight="550">13</text>
+<text x="492" y="1050" text-anchor="middle" fill="#f4f5ff" font-size="17" font-weight="530">更新清單，保留產品業務資料</text>
+<path d="M48 1119H1232" stroke="#353e54"/>
+<text x="48" y="1157" text-anchor="start" fill="#b4bed3" font-size="18" font-weight="500">產品不得傳送原始密碼。KU ID 依產品提交的 fallback 狀態判斷替代登入方式，接入前應驗證此狀態的有效性。</text>
+</svg>

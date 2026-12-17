@@ -72,6 +72,22 @@ test.skipIf(!isolated)(
     const login = { identifier: username, password };
     const session = async () =>
       (await post("login", login)).headers.get("set-cookie")!.split(";")[0];
+    const stale = await session();
+    await db.query(
+      "update member_sessions set last_used_at=now()-interval '13 hours' where member_id=$1",
+      [id],
+    );
+    expect((await get(stale)).status).toBe(401);
+    const absolute = await session();
+    await db.query(
+      "update member_sessions set expires_at=now()-interval '1 minute' where member_id=$1",
+      [id],
+    );
+    expect((await get(absolute)).status).toBe(401);
+    const revoked = await session();
+    const active = (await (await get(revoked)).json()).sessions[0];
+    expect((await post("revoke", { id: active.id }, revoked)).status).toBe(200);
+    expect((await get(revoked)).status).toBe(401);
     const first = await session(),
       second = await session();
     expect((await get(first)).status).toBe(200);

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 884" width="1280" height="884" role="img" aria-labelledby="title desc" font-family="Inter,Segoe UI,Microsoft JhengHei,sans-serif"><title id="title">KU ID 身分與授權邊界</title><desc id="desc">已實作　·　Email 可變更。OIDC 身分由 issuer 與 subject 共同識別。</desc>
+<defs><marker id="arrow" markerWidth="9" markerHeight="8" refX="8" refY="4" orient="auto"><path d="M0 0L9 4L0 8Z" fill="#87e3cf"/></marker></defs>
+<rect width="100%" height="100%" rx="24" fill="#10111e"/><rect x="48" y="45" width="10" height="72" rx="5" fill="#87e3cf"/>
+<text x="77" y="73" text-anchor="start" fill="#f4f5ff" font-size="32" font-weight="700">KU ID 身分與授權邊界</text>
+<text x="77" y="113" text-anchor="start" fill="#b4bed3" font-size="20" font-weight="500">已實作　·　Email 可變更。OIDC 身分由 issuer 與 subject 共同識別。</text>
+<text x="1228" y="67" text-anchor="end" fill="#c0b7ff" font-size="20" font-weight="650">KU ID   /   V4.2.0</text>
+<text x="48" y="171" text-anchor="start" fill="#87e3cf" font-size="17" font-weight="620">01　會員身分</text>
+<rect x="48" y="188" width="382.6666666666667" height="96" rx="16" fill="#191e30" stroke="#38425a"/>
+<text x="239.33333333333334" y="226" text-anchor="middle" fill="#f4f5ff" font-size="22" font-weight="680">members.id</text>
+<text x="239.33333333333334" y="262" text-anchor="middle" fill="#b4bed3" font-size="17" font-weight="500">內部 UUID</text>
+<rect x="448.6666666666667" y="188" width="382.6666666666667" height="96" rx="16" fill="#191e30" stroke="#38425a"/>
+<text x="640" y="226" text-anchor="middle" fill="#f4f5ff" font-size="22" font-weight="680">members.subject</text>
+<text x="640" y="262" text-anchor="middle" fill="#b4bed3" font-size="17" font-weight="500">對外 OIDC Subject</text>
+<rect x="849.3333333333334" y="188" width="382.6666666666667" height="96" rx="16" fill="#191e30" stroke="#38425a"/>
+<text x="1040.6666666666667" y="226" text-anchor="middle" fill="#f4f5ff" font-size="22" font-weight="680">username · email</text>
+<text x="1040.6666666666667" y="262" text-anchor="middle" fill="#b4bed3" font-size="17" font-weight="500">公開名稱與可驗證的聯絡方式</text>
+<path d="M640 284v66" stroke="#87e3cf" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="48" y="340" text-anchor="start" fill="#87e3cf" font-size="17" font-weight="620">02　控制權證明</text>
+<rect x="48" y="357" width="583" height="96" rx="16" fill="#272747" stroke="#6e68a1"/>
+<text x="339.5" y="395" text-anchor="middle" fill="#c0b7ff" font-size="22" font-weight="680">KU ID 會員登入</text>
+<text x="339.5" y="431" text-anchor="middle" fill="#b4bed3" font-size="17" font-weight="500">密碼、選用 TOTP 或一次性復原碼</text>
+<rect x="649" y="357" width="583" height="96" rx="16" fill="#272747" stroke="#6e68a1"/>
+<text x="940.5" y="395" text-anchor="middle" fill="#c0b7ff" font-size="22" font-weight="680">產品本機驗證</text>
+<text x="940.5" y="431" text-anchor="middle" fill="#b4bed3" font-size="17" font-weight="500">產品自行驗證密碼並保留既有業務資料</text>
+<path d="M640 453v66" stroke="#87e3cf" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="48" y="509" text-anchor="start" fill="#87e3cf" font-size="17" font-weight="620">03　授權與工作階段</text>
+<rect x="48" y="526" width="382.6666666666667" height="96" rx="16" fill="#191e30" stroke="#38425a"/>
+<text x="239.33333333333334" y="564" text-anchor="middle" fill="#f4f5ff" font-size="22" font-weight="680">member_sessions</text>
+<text x="239.33333333333334" y="600" text-anchor="middle" fill="#b4bed3" font-size="17" font-weight="500">伺服器端工作階段與撤銷狀態</text>
+<rect x="448.6666666666667" y="526" width="382.6666666666667" height="96" rx="16" fill="#191e30" stroke="#38425a"/>
+<text x="640" y="564" text-anchor="middle" fill="#f4f5ff" font-size="22" font-weight="680">ku_grants · ku_objects</text>
+<text x="640" y="600" text-anchor="middle" fill="#b4bed3" font-size="17" font-weight="500">範圍、到期時間、加密 Provider 資料</text>
+<rect x="849.3333333333334" y="526" width="382.6666666666667" height="96" rx="16" fill="#191e30" stroke="#38425a"/>
+<text x="1040.6666666666667" y="564" text-anchor="middle" fill="#f4f5ff" font-size="22" font-weight="680">ku_clients</text>
+<text x="1040.6666666666667" y="600" text-anchor="middle" fill="#b4bed3" font-size="17" font-weight="500">Redirect、Scope、啟用狀態</text>
+<path d="M640 622v66" stroke="#87e3cf" stroke-width="2" marker-end="url(#arrow)"/>
+<text x="48" y="678" text-anchor="start" fill="#87e3cf" font-size="17" font-weight="620">04　明確確認後綁定</text>
+<rect x="48" y="695" width="583" height="96" rx="16" fill="#191e30" stroke="#38425a"/>
+<text x="339.5" y="733" text-anchor="middle" fill="#f4f5ff" font-size="22" font-weight="680">ku_pending</text>
+<text x="339.5" y="769" text-anchor="middle" fill="#b4bed3" font-size="17" font-weight="500">短效要求，限定會員與來源產品</text>
+<rect x="649" y="695" width="583" height="96" rx="16" fill="#191e30" stroke="#38425a"/>
+<text x="940.5" y="733" text-anchor="middle" fill="#f4f5ff" font-size="22" font-weight="680">ku_links</text>
+<text x="940.5" y="769" text-anchor="middle" fill="#b4bed3" font-size="17" font-weight="500">以產品與本地帳號識別，禁止 Email 自動合併</text>
+<path d="M48 819H1232" stroke="#353e54"/>
+<text x="48" y="857" text-anchor="start" fill="#b4bed3" font-size="18" font-weight="500">管理者使用獨立 admins 與 sessions，會員註冊及產品授權均不會賦予管理權限。</text>
+</svg>
