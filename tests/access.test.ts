@@ -6,7 +6,8 @@ import {
   features,
   allowed,
   dashboard,
-  qualified,executeFeature,
+  qualified,
+  executeFeature,
 } from "../src/access/engine";
 import { getPool, closeDb } from "../src/platform/db";
 const isolated =
@@ -206,6 +207,27 @@ dbTest(
     const first = await create();
     const results = await Promise.allSettled([create(), create()]);
     expect(results.filter((x) => x.status === "fulfilled")).toHaveLength(1);
+    await f("exclusive", { mode: "plan" });
+    const narrow = await plan("single", {
+      deviceLimit: 1,
+      features: ["exclusive"],
+    });
+    await a("grant", { member: m, plan: narrow.id });
+    const second = results.find((r) => r.status === "fulfilled")!.value;
+    expect(
+      await allowed(m, p, "exclusive", {
+        ...context,
+        device: second.device,
+        ...(await second.proof()),
+      }),
+    ).toBe(false);
+    expect(
+      await allowed(m, p, "exclusive", {
+        ...context,
+        device: first.device,
+        ...(await first.proof()),
+      }),
+    ).toBe(true);
     const base = { ...context, device: first.device };
     expect(await allowed(m, p, "pro", base)).toBe(false);
     const signed = { ...base, ...(await first.proof()) };
@@ -256,15 +278,18 @@ dbTest(
   30000,
 );
 
-dbTest("Feature quota is serialized, idempotent and checked again after disable",async()=>{
-const {p,m,f,plan,a,context}=await setup()
-await f("pro",{mode:"plan"})
-const v=await plan("metered",{quota:1,deviceLimit:0})
-await a("grant",{plan:v.id,member:m})
-const op=randomUUID()
-const use=(id:string)=>executeFeature(m,p,"pro",context,id)
-await Promise.all([use(op),use(op)])
-await expect(use(randomUUID())).rejects.toThrow("LIMIT")
-await f("pro",{mode:"plan",emergency:true})
-expect(await use(op)).toBeNull()
-})
+dbTest(
+  "Feature quota is serialized, idempotent and checked again after disable",
+  async () => {
+    const { p, m, f, plan, a, context } = await setup();
+    await f("pro", { mode: "plan" });
+    const v = await plan("metered", { quota: 1, deviceLimit: 0 });
+    await a("grant", { plan: v.id, member: m });
+    const op = randomUUID();
+    const use = (id: string) => executeFeature(m, p, "pro", context, id);
+    await Promise.all([use(op), use(op)]);
+    await expect(use(randomUUID())).rejects.toThrow("LIMIT");
+    await f("pro", { mode: "plan", emergency: true });
+    expect(await use(op)).toBeNull();
+  },
+);

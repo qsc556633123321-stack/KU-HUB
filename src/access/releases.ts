@@ -5,7 +5,7 @@ import {
   createHash,
 } from "node:crypto";
 import { getPool } from "@/platform/db";
-import { allowed, qualified } from "./engine";
+import { features, qualified } from "./engine";
 import { context, identify, type Identity } from "./http";
 import { z } from "zod";
 import { rcompare } from "semver";
@@ -46,19 +46,24 @@ export async function privateFiles(
     [artifact || null, u.product || product || null],
   );
   const result = [];
+  const granted = new Map<string, Set<string>>();
   for (const { feature, program, ...f } of files.rows) {
     if (program && !(await qualified(u.id, f.product, program, f.platform)))
       continue;
-    if (
-      feature &&
-      !(await allowed(
-        u.id,
-        f.product,
-        feature,
-        await context(req, u, f.product),
-      ))
-    )
-      continue;
+    if (feature) {
+      if (!granted.has(f.product)) {
+        const list = await features(
+          u.id,
+          f.product,
+          await context(req, u, f.product),
+        );
+        granted.set(
+          f.product,
+          new Set(list.filter((e) => e.allowed).map((e) => e.key)),
+        );
+      }
+      if (!granted.get(f.product)?.has(feature)) continue;
+    }
     result.push({ ...f, downloadUrl: "/api/v1/downloads/" + f.id });
   }
   return result;

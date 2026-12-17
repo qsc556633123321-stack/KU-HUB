@@ -736,10 +736,11 @@ async function decisions(
   ).rows;
   const beta = await approved(db, m, p, os);
   let device: string | undefined;
+  let deviceRank = Infinity;
   if (d.device) {
     const a = (
       await db.query(
-        "select * from access_devices where product=$1 and member_id=$2 and status='active' order by created_at,id limit $3",
+        "select *,row_number() over(order by created_at,id) as position from access_devices where product=$1 and member_id=$2 and status='active' order by created_at,id limit $3",
         [p, m, await deviceLimit(db, m, p)],
       )
     ).rows.find((r) => r.id === d.device && r.platform === os);
@@ -752,6 +753,7 @@ async function decisions(
         );
       }
       device = a.id;
+      deviceRank = Number(a.position);
     }
   }
   return list.map((f) => {
@@ -762,7 +764,9 @@ async function decisions(
     );
     const direct = sources.find((s) => s.feature === f.key);
     const eligible = sources.filter(
-      (s) => s.features.includes(f.key) && (!s.device_limit || device),
+      (s) =>
+        s.features.includes(f.key) &&
+        (!s.device_limit || deviceRank <= s.device_limit),
     );
     const plan = eligible.sort(
       (a, b) => (b.quota ?? Infinity) - (a.quota ?? Infinity),

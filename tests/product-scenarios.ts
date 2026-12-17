@@ -130,6 +130,35 @@ export async function productScenarios(page: Page, email: string) {
         );
         const other = await page.context().browser()!.newContext();
         try {
+          const username = "other" + randomUUID().slice(0, 8),
+            password = randomUUID(),
+            email = username + "@example.test";
+          const post = async (action: string, data: object) =>
+            expect(
+              (
+                await other.request.post(
+                  origin + "/api/member?action=" + action,
+                  { headers: { origin }, data },
+                )
+              ).ok(),
+            ).toBeTruthy();
+          await post("register", {
+            username,
+            password,
+            email,
+            confirm: password,
+            terms: true,
+            privacy: true,
+            displayName: "QA Other",
+          });
+          const mail = (
+            await (await fetch(process.env.KU_MAILBOX + "/messages")).json()
+          ).find((m: { email: string }) => m.email === email);
+          await post("verify", { token: mail.url.split("#token=")[1] });
+          await post("login", { identifier: username, password });
+          expect(
+            (await other.request.get(origin + "/api/v1/me")).status(),
+          ).toBe(200);
           for (const platform of config.platforms) {
             const key = randomUUID(),
               bytes = Buffer.from("QA transport fixture " + platform);
@@ -151,6 +180,7 @@ export async function productScenarios(page: Page, email: string) {
               ],
             );
             const url = origin + "/api/v1/downloads/" + artifact.id;
+            expect((await fetch(url)).status).toBe(404);
             expect((await other.request.get(url)).status()).toBe(404);
             const r = await req.get(url);
             expect(r.status()).toBe(200);

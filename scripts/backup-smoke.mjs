@@ -113,6 +113,9 @@ try {
   await check.query(
     "insert into members(username,display_name,email,password_hash) values('backup','Backup','backup@example.test','disabled')",
   );
+  await check.query(`insert into ku_products(id,name) values('backup','Backup');
+  insert into access_plans(product,key,version,name,period,device_limit,trial_days,public,available) values('backup','pro',1,'Pro','lifetime',2,0,false,true);
+  insert into access_subscriptions(product,member_id,source,plan,status,starts) select 'backup',m.id,'manual',p.id,'active',now() from members m,access_plans p where m.username='backup' and p.product='backup'`);
   await check.end();
   await database.stop();
   active = undefined;
@@ -123,6 +126,7 @@ try {
   const restoredClient = copy.getPgClient("postgres", "127.0.0.1");
   await restoredClient.connect();
   try {
+    assert.equal((await restoredClient.query("select device_limit from access_subscriptions s join access_plans p on p.id=s.plan join members m on s.member_id=m.id where m.username='backup' and s.status='active'")).rows[0].device_limit,2);
     assert.equal(
       (await restoredClient.query("select username from members")).rows[0]
         .username,

@@ -1,0 +1,47 @@
+{
+  "bootMs": 7847,
+  "postCatalogWorkingSetBytes": 149622784,
+  "loginMs": [
+    176,
+    176,
+    167,
+    161,
+    168
+  ],
+  "samples": [
+    {
+      "concurrency": 1,
+      "count": 80,
+      "elapsedMs": 633,
+      "webCpuMs": 406.25,
+      "p50": 7.65,
+      "p95": 10.45,
+      "p99": 13.01
+    },
+    {
+      "concurrency": 4,
+      "count": 80,
+      "elapsedMs": 248,
+      "webCpuMs": 281.25,
+      "p50": 11.42,
+      "p95": 16.86,
+      "p99": 36.23
+    },
+    {
+      "concurrency": 8,
+      "count": 80,
+      "elapsedMs": 356,
+      "webCpuMs": 390.625,
+      "p50": 28.42,
+      "p95": 55.65,
+      "p99": 110.25
+    }
+  ],
+  "postgres": {
+    "bytes": "11490995",
+    "numbackends": 14,
+    "xact_commit": "3960",
+    "blks_read": "92",
+    "blks_hit": "120815"
+  }
+}

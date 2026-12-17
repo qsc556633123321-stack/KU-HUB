@@ -93,6 +93,7 @@ try {
   const catalog = await fetch(origin + "/api/v1/projects");
   assert.equal((await catalog.json()).data.length, 10);
   const requestMs = Math.round(performance.now() - read);
+  await new Promise(resolve=>setTimeout(resolve,2000));
   let rss;
   if (process.platform === "win32") {
     rss = spawnSync(
@@ -112,6 +113,46 @@ try {
     "test",
     ...process.argv.slice(2),
   ]);
+  if (!process.argv[2]) {
+    await (
+      await import("./access-bench.mjs")
+    ).measure(env, server.pid, boot, rss);
+    const keys = async () =>
+      (
+        await (
+          await fetch(
+            (
+              await (
+                await fetch(env.KU_ISSUER + "/.well-known/openid-configuration")
+              ).json()
+            ).jwks_uri,
+          )
+        ).json()
+      ).keys.map((k) => k.kid);
+    const before = await keys();
+    const exit = once(server, "exit");
+    server.kill();
+    await exit;
+    stopId();
+    await new Promise((resolve) => setTimeout(resolve, 1000));
+    stopId = await startId(env);
+    assert.deepEqual(await keys(), before);
+    server = spawn(process.execPath, ["scripts/start-standalone.mjs"], {
+      env,
+      stdio: "inherit",
+    });
+    for (let i = 0; i < 100; i++) {
+      if (
+        await fetch(origin + "/api/ready")
+          .then((r) => r.ok)
+          .catch(() => false)
+      )
+        break;
+      await new Promise((resolve) => setTimeout(resolve, 250));
+    }
+    assert.equal((await fetch(origin + "/api/ready")).status, 200);
+    console.log("Web and OIDC restart verified");
+  }
   await execute(tsx, ["scripts/identity-cleanup.ts"]);
   await databaseAdmin.query(
     `ALTER DATABASE ${database} WITH ALLOW_CONNECTIONS false`,
