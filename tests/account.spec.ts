@@ -58,6 +58,18 @@ test("KU ID registration, responsive account, recovery and MFA", async ({
   await go("/register");
   await widths();
   await shot("register");
+  await click("產生隨機密碼");
+  const generated = await field("password").inputValue();
+  expect(generated).toMatch(/^[a-f0-9]{32}$/);
+  await expect(field("confirm")).toHaveValue(generated);
+  await expect(page.getByText(/已填入兩欄/)).toBeVisible();
+  await field("password").fill("river wind kit");
+  await expect(page.getByText("還差 1 個字元")).toBeVisible();
+  await expect(page.getByText("兩次輸入的密碼不一致")).toBeVisible();
+  await field("password").fill("123456789012345");
+  await expect(page.getByText(/容易猜到/)).toBeVisible();
+  await field("password").fill("river wind kite");
+  await expect(page.getByText("符合密碼規則")).toBeVisible();
   await field("username").fill(name);
   await field("email").fill(email);
   await field("displayName").fill("晨安");

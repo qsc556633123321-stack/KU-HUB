@@ -1,11 +1,17 @@
 "use client";
 
 /* eslint-disable @next/next/no-img-element -- Inline QR and avatar are private data URLs. */
+import {
+  minPassword,
+  maxPassword,
+  passwordIssue,
+} from "@/identity/password-policy";
 import Benefits from "./benefits";
 import Link from "next/link";
 import {
   useEffect,
   useId,
+  useRef,
   useState,
   type FormEvent,
   type ReactNode,
@@ -164,10 +170,12 @@ function Password({
   name = "password",
   label = "密碼",
   fresh = false,
+  hint,
 }: {
   name?: string;
   label?: string;
   fresh?: boolean;
+  hint?: string;
 }) {
   const id = useId();
   const [shown, set] = useState(false);
@@ -181,12 +189,14 @@ function Password({
           name={name}
           required
           type={shown ? "text" : "password"}
-          minLength={fresh ? 15 : 1}
-          maxLength={128}
+          aria-describedby={hint}
+          minLength={fresh ? minPassword : 1}
+          maxLength={maxPassword}
           autoComplete={fresh ? "new-password" : "current-password"}
         />
         <button
           type="button"
+          aria-controls={id}
           onClick={() => set(!shown)}
           aria-label={(shown ? "隱藏" : "顯示") + label}
         >
@@ -197,15 +207,83 @@ function Password({
   );
 }
 function NewPassword({ register = false }) {
+  const group = useRef<HTMLDivElement>(null);
+  const hint = useId();
+  const [feedback, setFeedback] = useState({
+    issue: "",
+    mismatch: false,
+    ready: false,
+    generated: false,
+  });
+
+  useEffect(() => {
+    const fields = group.current!;
+    const form = fields.closest("form");
+    function clear() {
+      fields
+        .querySelectorAll("input")
+        .forEach((input) => input.setCustomValidity(""));
+      setFeedback({
+        issue: "",
+        mismatch: false,
+        ready: false,
+        generated: false,
+      });
+    }
+    form?.addEventListener("reset", clear);
+    return () => form?.removeEventListener("reset", clear);
+  }, []);
+
+  function update(generated = false) {
+    const [pw, confirm] = group.current!.querySelectorAll("input");
+    const issue = pw.value ? passwordIssue(pw.value) : "";
+    const mismatch = !!confirm.value && confirm.value !== pw.value;
+    pw.setCustomValidity(issue);
+    confirm.setCustomValidity(mismatch ? "兩次輸入的密碼不一致" : "");
+    setFeedback({ issue, mismatch, ready: !!pw.value && !issue, generated });
+  }
+
+  function generate() {
+    const [pw, confirm] = group.current!.querySelectorAll("input");
+    if (
+      (pw.value || confirm.value) &&
+      !window.confirm("要用隨機密碼取代已輸入的內容嗎？")
+    )
+      return;
+    const bytes = crypto.getRandomValues(new Uint8Array(16));
+    pw.value = confirm.value = Array.from(bytes, (b) =>
+      b.toString(16).padStart(2, "0"),
+    ).join("");
+    update(true);
+    pw.focus();
+  }
+
   return (
-    <>
+    <div className="kid-new-password" ref={group} onInput={() => update()}>
       <Password
         name={register ? "password" : "newPassword"}
-        label={register ? "密碼（15–128 字元）" : "新密碼（15–128 字元）"}
+        label={register ? "密碼" : "新密碼"}
+        hint={hint}
         fresh
       />
-      <Password name="confirm" label="確認密碼" fresh />
-    </>
+      <div className="kid-advice">
+        <small id={hint}>
+          {minPassword}–{maxPassword} 個字元。可以用中文短句，空格也算。
+        </small>
+        <button type="button" onClick={generate}>
+          產生隨機密碼
+        </button>
+      </div>
+      <small role="status" className="kid-check" data-ready={feedback.ready}>
+        {feedback.generated
+          ? "已填入兩欄，請先用密碼管理器保存，再送出。"
+          : feedback.issue || (feedback.ready ? "符合密碼規則" : "")}
+      </small>
+      <Password name="confirm" label="確認密碼" hint={hint + "-match"} fresh />
+      <small id={hint + "-match"} className="kid-check" role="status">
+        {feedback.mismatch ? "兩次輸入的密碼不一致" : ""}
+      </small>
+    </div>
   );
 }
 const username = (value = "") => (
@@ -473,18 +551,6 @@ export default function Center({
         method="post"
         className="kid-form"
         onSubmit={(ev) => send(ev, action, id)}
-        onInput={(e) => {
-          const f = e.currentTarget;
-          const confirm = f.elements.namedItem(
-            "confirm",
-          ) as HTMLInputElement | null;
-          const pw = (f.elements.namedItem("newPassword") ||
-            f.elements.namedItem("password")) as HTMLInputElement | null;
-          if (confirm && pw)
-            confirm.setCustomValidity(
-              confirm.value === pw.value ? "" : "兩次輸入的密碼不一致",
-            );
-        }}
       >
         {fields}
         <button

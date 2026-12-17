@@ -40,3 +40,28 @@
 .identity-admin table {min-width:38rem}
 .identity-admin .admin-form {max-width:36rem}
 .identity-admin .admin-panel {background:var(--surface)}
+
+/* Keep the eight directory totals in balanced rows, even in a narrow panel. */
+.identity-admin { min-width: 0; container-type: inline-size; }
+.identity-admin .admin-stats {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(.5rem, 1.2vw, 1rem);
+  margin-block: 1rem;
+}
+.identity-admin .admin-stats .card {
+  padding: clamp(.75rem, 1.6vw, 1.35rem);
+  font-size: .925rem;
+  color: var(--muted);
+}
+.identity-admin .admin-stats strong { color: var(--ink); }
+@container (min-width: 38rem) {
+  .identity-admin .admin-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@container (min-width: 88rem) {
+  .identity-admin .admin-stats { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+  .admin-layout { grid-template-columns: minmax(0, 1fr); }
+  .admin-sidebar { min-width: 0; padding: 1rem; }
+  .identity-admin .admin-filter > label { flex: 1 1 100%; }
+}

@@ -71,6 +71,20 @@ test("Owner verifies KU ID admin operations, suspension, secret rotation and aud
     expect((await post({ ...suspend, password: "wrong" })).status()).toBe(403);
     await page.goto("/admin/users");
     await expect(page.getByText("@" + username)).toBeVisible();
+    const viewport = page.viewportSize();
+    for (const width of [320, 375, 390, 430, 768, 1024, 1280, 1440, 1765, 1920]) {
+      await page.setViewportSize({ width, height: 900 });
+      const cards = page.locator(".identity-admin .admin-stats article");
+      await expect(cards).toHaveCount(8);
+      expect(await cards.evaluateAll((items) => {
+        const root = document.documentElement;
+        return root.scrollWidth <= root.clientWidth && items.every((item) => {
+          const box = item.getBoundingClientRect();
+          return box.left >= 0 && box.right <= root.clientWidth && box.width > 0;
+        });
+      }), String(width)).toBe(true);
+    }
+    if (viewport) await page.setViewportSize(viewport);
     const shot = async (name: string) =>
       page.screenshot({
         path: "docs/blueprint/v4.2.1/screenshots/" + name + ".png",

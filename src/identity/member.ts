@@ -8,6 +8,7 @@ import {
 import { Secret, TOTP } from "otpauth";
 import QR from "qrcode";
 import sharp from "sharp";
+import { passwordIssue } from "./password-policy";
 import { z } from "zod";
 import { getPool } from "../platform/db";
 import { notify } from "./mail";
@@ -82,7 +83,9 @@ async function derive(
   return "a1:" + salt + ":" + digest.toString("hex");
 }
 function newHash(password: unknown, confirm: unknown) {
-  const value = z.string().min(15).max(128).parse(password);
+  const value = z.string().max(128).parse(password);
+  const issue = passwordIssue(value);
+  if (issue) throw new Failure(issue);
   if (value !== confirm) throw new Failure("兩次密碼不一致。");
   return derive(value);
 }
