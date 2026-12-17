@@ -86,6 +86,7 @@ export default function Shell({ children, assistant, brand = "KUHUB", contact, b
           <div className="footer-links">
             <Link href="/projects">公開專案</Link>
             <Link href="/status">服務狀態</Link>
+            <Link href="/privacy">隱私</Link>
             <a id="contact" href={contact || "https://github.com/qsc556633123321-stack/KU-HUB/issues"}>網站回饋</a>
           </div>
         </div>

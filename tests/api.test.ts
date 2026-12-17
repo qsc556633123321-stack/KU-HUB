@@ -4,6 +4,11 @@ import { GET as getHealth } from "@/app/api/health/route";
 import { assistantAdapter } from "@/core/assistant";
 import * as status from "@/core/status";
 
+vi.mock("@/platform/content", async () => {
+  const {catalog} = await import("@/core/catalog");
+  return {getPublicCatalog: async () => catalog};
+});
+
 afterEach(() => vi.restoreAllMocks());
 
 function getApi(path: string, segments: string[]) {
@@ -51,7 +56,7 @@ describe("public API v1", () => {
   it("returns a sanitized failure if the upstream status service throws", async () => {
     vi.spyOn(status, "getStatuses").mockRejectedValue(new Error("synthetic internal detail"));
     const response = await getApi("v1/status", ["v1", "status"]);
-    expect(response.status).toBe(500);
+    expect(response.status).toBe(503);
     const body = await response.json();
     expect(body).toMatchObject({ error: { code: "temporarily_unavailable" } });
     expect(JSON.stringify(body)).not.toContain("synthetic internal detail");

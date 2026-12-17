@@ -149,6 +149,7 @@ export async function mutateContent(command: Command): Promise<{id: string}> {
     if (resource === "products") {
       const input = command.data === undefined ? undefined : productsInput.parse(command.data);
       id = idSchema.parse(id || input?.id);
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtextextended(${"kuhub-product:" + id}, 0))`);
       const [previous] = await tx.select().from(projects).where(eq(projects.id,id)).for("update");
       if (!previous && !input) throw new ContentError(404,"找不到產品。");
       if (!command.id && previous) throw new ContentError(409,"公開 ID 已存在。");
