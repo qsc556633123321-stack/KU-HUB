@@ -26,7 +26,7 @@ const httpsUrl = publicText.min(1).refine((value) => {
 }).transform((value) => new URL(value).href);
 const optionalUrl = z.union([httpsUrl, z.literal("")]).default("");
 
-const projectRecord = z.object({
+export const projectRecord = z.object({
   id: slug,
   name: publicText.min(1),
   category: z.enum(projectCategories).default("Other"),
@@ -63,12 +63,18 @@ const projectRecord = z.object({
     description: publicText.min(1),
   }).strict()).default([]),
   labs: z.boolean().default(false),
+  isProduct: z.boolean().default(false),
+  seoTitle: publicText.default(""),
+  seoDescription: publicText.default(""),
+  platforms: publicList,
+  installInstructions: publicText.default(""),
+  systemRequirements: publicText.default(""),
 }).strict().transform((record) => {
   const sourceVisibility = record.sourceVisibility ?? (record.github || record.links?.github ? "public" : "unconfirmed");
   const github = sourceVisibility === "public" ? record.links?.github || record.github : "";
   const demo = record.links?.demo || record.demo;
   const production = record.links?.production || (record.status === "正式上線" ? demo : "");
-  const productSlug = record.id === kuAiProjectId ? "ku-ai" : record.status === "正式上線" && production ? record.id : "";
+  const productSlug = record.id === kuAiProjectId ? "ku-ai" : (record.isProduct || (record.status === "正式上線" && production)) ? record.id : "";
   return {
     ...record,
     domain: record.domain || record.category,
@@ -163,7 +169,7 @@ function filterProjects(entries: readonly Project[], query: CatalogQuery) {
     }).sort((a, b) => compareProjects(a, b, query.sort ?? "newest"));
 }
 
-export function createCatalog(repository: CatalogRepository) {
+export function createCatalog(repository: CatalogRepository, notices = announcements) {
   const projects = repository.list();
   const products = projects.filter((project) => project.productSlug);
   const labs = projects.filter((project) => project.labs);
@@ -231,7 +237,7 @@ export function createCatalog(repository: CatalogRepository) {
         }
         return updates;
       });
-      for (const notice of announcements) {
+      for (const notice of notices) {
         const project = projects.find(({ id }) => id === notice.projectId);
         if (project) changes.push({ ...notice, kind: "announcement", projectName: project.name });
       }

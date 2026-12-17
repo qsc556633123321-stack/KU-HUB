@@ -1,6 +1,6 @@
 {
   "name": "kuhub",
-  "version": "4.0.0-rc.1",
+  "version": "4.1.0-rc.1",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -9,21 +9,39 @@
     "typecheck": "next typegen && tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "db:migrate": "tsx scripts/migrate.ts",
+    "db:import": "tsx scripts/import-catalog.ts",
+    "owner": "tsx scripts/owner.ts",
+    "preview:local": "node scripts/preview-db.mjs",
+    "test:local": "node scripts/qa-local.mjs",
+    "test:backup": "node scripts/backup-smoke.mjs",
+    "storage:cleanup": "tsx scripts/storage-cleanup.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "3.1192.0",
+    "@aws-sdk/lib-storage": "3.1192.0",
+    "drizzle-orm": "0.45.4",
+    "marked": "18.4.2",
     "next": "16.5.1",
+    "pg": "8.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "semver": "7.8.6",
+    "sharp": "0.35.6",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "@playwright/test": "1.65.2",
     "@types/node": "24.19.4",
+    "@types/pg": "8.23.1",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
+    "@types/semver": "7.8.0",
+    "embedded-postgres": "17.12.0-beta.19",
     "eslint": "9.39.5",
     "eslint-config-next": "16.5.1",
+    "tsx": "4.23.16",
     "typescript": "5.9.3",
     "vitest": "4.1.12"
   }

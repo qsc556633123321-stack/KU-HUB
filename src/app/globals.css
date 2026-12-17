@@ -208,3 +208,37 @@ img, svg { display: block; max-width: 100%; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition: none !important; }
 }
+.platform-hero { padding: clamp(2.7rem,7vw,7.8rem) 0 clamp(3rem,6vw,6rem); color:#f4f7ff; background:radial-gradient(ellipse at 85% 8%, #244253, transparent 57%),linear-gradient(128deg,#101726,#13192f 49%,#112439); }
+.platform-hero-grid { display:grid; grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr); align-items:center; gap:clamp(24px,5vw,72px); }
+.platform-hero-copy h1 { margin: .35em 0; font-size:clamp(2.8rem,5.4vw,6.6rem); line-height:1.04; letter-spacing:-.06em; text-wrap:balance; }
+.platform-hero-copy > p:not(.eyebrow), .platform-feature-info p:not(.eyebrow) { color:#cad6ee; }
+.platform-hero-copy .eyebrow, .platform-feature .eyebrow { color:#aee3ea; }
+.platform-hero .button-row { margin-top:1.6rem; flex-wrap:wrap; }
+.platform-feature { min-width:0; background:#202d49; border:1px solid #526681; border-radius:21px; overflow:hidden; box-shadow:0 24px 72px #070d1977; }
+.platform-feature-cover .catalog-cover { background:#192b40; border:0; }
+.platform-feature-cover .catalog-cover svg,.platform-feature-cover .catalog-cover img { width:100%; height:clamp(135px,19vw,300px); object-fit:cover; }
+.platform-feature-info { padding:clamp(16px,3vw,30px); display:flex; flex-wrap:wrap; justify-content:space-between; align-items:end; gap:16px; }
+.platform-feature-info h2 { font-size:clamp(1.6rem,3vw,3.3rem); margin:.1em 0; overflow-wrap:anywhere; }
+.platform-feature-info .button { flex:none; }
+.platform-switcher { display:flex; flex-wrap:wrap; gap:7px; background:#111c2c; padding:12px 18px; }
+.platform-switcher button { font:inherit; color:#d3def3; background:transparent; border:1px solid #526681; border-radius:8px; padding:6px 12px; cursor:pointer; }
+.platform-switcher button[aria-pressed=true],.platform-switcher button:hover { color:#111a2c; background:#b9e4ed; border-color:#b9e4ed; }
+.platform-quick { display:grid; gap:12px; grid-template-columns:repeat(5,minmax(0,1fr)); padding-block:28px; }
+.platform-quick a { display:grid; gap:5px; padding:12px 14px; border-left:2px solid var(--line); transition:background .17s,border-color .17s; }
+.platform-quick a:hover { background:var(--surface-alt); border-color:var(--accent); }
+.platform-quick span,.platform-footer-links { color:var(--muted); font-size:.85rem; }
+.platform-card-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; margin-top:15px; }
+.platform-card-grid .catalog-cover svg,.platform-card-grid .catalog-cover img { width:100%; height:clamp(170px,25vw,330px); object-fit:cover; }
+.platform-updates { display:grid; grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr); gap:30px; }
+.platform-ai { display:grid; grid-template-columns:1.4fr 1fr; align-items:center; overflow:hidden; background:linear-gradient(120deg,#102a37,#27354e); color:#eef8ff; padding:clamp(20px,5vw,62px); border-radius:20px; }
+.platform-ai p { color:#b2d9e0; }
+.platform-orbit { width:min(100%,240px); aspect-ratio:1; margin:auto; border:1px solid #90d8db99; border-radius:50%; transform:rotate(-24deg); box-shadow:inset 0 0 0 24px #74afce22, 0 0 45px #88c9df22; background:repeating-radial-gradient(circle at 48% 46%,#93e3dd44 0 1px,transparent 2px 13px); }
+.platform-download { border-block:1px solid var(--line); }
+.platform-status { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.platform-status li { flex-wrap:wrap; }
+.platform-notice { text-align:center; padding:8px; background:var(--surface-alt); }
+.platform-footer-links { display:flex; flex-wrap:wrap; gap:14px; padding-block:16px; }
+.catalog-cover img { display:block; width:100%; height:126px; object-fit:cover; }
+@media(max-width:850px) { .platform-hero-grid,.platform-updates { grid-template-columns:1fr; }.platform-quick{grid-template-columns:repeat(3,minmax(0,1fr));}.platform-hero-copy h1{max-width:16ch;} }
+@media(max-width:560px) { .platform-quick{grid-template-columns:1fr 1fr;}.platform-card-grid,.platform-ai,.platform-status{grid-template-columns:1fr;}.platform-orbit{display:none;} }
+@media(prefers-reduced-motion:reduce) { .platform-quick a { transition:none; } }

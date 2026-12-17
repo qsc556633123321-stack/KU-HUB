@@ -16,3 +16,153 @@
 .release-list { list-style: none; padding: 0; display: grid; gap: 12px; }
 @media (max-width: 850px) { .catalog-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 460px) { .catalog-filters { grid-template-columns: 1fr; } }
+
+.product-cover-art {
+  --art-accent: #a991ed;
+  --art-glow: #383069;
+  --art-base: #171629;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  min-height: 126px;
+  height: 100%;
+  background: radial-gradient(ellipse at 54% 56%, var(--art-glow), transparent 71%), var(--art-base);
+}
+.detail-content > .catalog-cover .product-cover-art { min-height: clamp(125px, 22vw, 240px); }
+.product-cover-art::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: "";
+  background-image: linear-gradient(90deg, #fff1 1px, transparent 1px), linear-gradient(#fff1 1px, transparent 1px);
+  background-size: 26px 26px;
+  mask-image: linear-gradient(110deg, #000, transparent 74%);
+}
+.product-cover-art__scene {
+  position: relative;
+  width: min(65%, 210px);
+  height: 100px;
+  transition: transform .42s cubic-bezier(.2, .7, .24, 1);
+}
+.catalog-card:hover .product-cover-art__scene { transform: translateY(-3px); }
+.product-cover-art__scene span { position: absolute; box-sizing: border-box; display: block; }
+.product-cover-art__scene span:nth-child(n+4) { display: none; }
+.product-cover-art--tickets { --art-accent: #f6ac89; --art-glow: #623939; --art-base: #251b24; }
+.product-cover-art--tickets span {
+  inset: 18% 15%;
+  transform: rotate(-12deg);
+  border: 1px solid #f1b99b;
+  border-radius: 8px;
+  background: linear-gradient(120deg, #f0ae92, #b96860);
+  box-shadow: 12px 14px 22px #200e1a66;
+}
+.product-cover-art--tickets span:nth-child(1) { transform: translateY(-12px) rotate(15deg); background: #613b55; }
+.product-cover-art--tickets span:nth-child(2) { transform: translateY(8px) rotate(-2deg); background: #86485d; }
+.product-cover-art--tickets span:last-of-type { display: none; }
+.product-cover-art--tickets span:nth-child(3)::before {
+  position: absolute; inset: 0 28% 0 auto; border-inline-start: 1px dashed #582841aa; content: "";
+}
+.product-cover-art--tickets span:nth-child(3)::after {
+  position: absolute; content: ""; inset: 27% 35% 27% 12%;
+  background: repeating-linear-gradient(90deg, #5828419c 0 2px, transparent 2px 5px, #5828419c 5px 6px, transparent 6px 11px);
+}
+.product-cover-art--core { --art-accent: #a2e0ff; --art-glow: #254571; --art-base: #11182e; }
+.product-cover-art--core span {
+  inset: 6% 12%;
+  border-radius: 50%;
+  border: 1px solid #a2e0ff95;
+  transform: rotate(-19deg) scaleY(.43);
+}
+.product-cover-art--core span:nth-child(2) { transform: rotate(27deg) scaleY(.43); }
+.product-cover-art--core span:nth-child(3) {
+  inset: 27% auto auto 50%; width: 46px; height: 46px; transform: translateX(-50%);
+  background: radial-gradient(circle at 37% 30%, #dfecff, #7bc6fa 23%, #53499b 57%, #201938 79%);
+  box-shadow: 0 0 25px #9bd5ff60;
+}
+.product-cover-art--portal span {
+  width: 76px; height: 76px; top: 12%; left: 50%;
+  border: 1px solid #dccbffb0; border-radius: 15px;
+  transform: translate(-50%) rotate(45deg) skew(-7deg, -7deg);
+  background: linear-gradient(125deg,#ba9bff66,#725bc320);
+  box-shadow: 8px 8px 18px #15133670, inset 0 0 14px #a287ee66;
+}
+.product-cover-art--portal span:nth-child(2) { transform: translate(-50%, 12px) rotate(45deg) scale(.68); }
+.product-cover-art--portal span:nth-child(3) { transform: translate(-50%, 4px) rotate(45deg) scale(.4); background: #c5a7ffa0; }
+.product-cover-art--terrain { --art-glow: #3c5066; --art-base: #16242d; }
+.product-cover-art--terrain span {
+  inset: 14% 6% 12%;
+  clip-path: polygon(0% 100%, 30% 27%, 43% 58%, 63% 0, 100% 100%);
+  background: repeating-linear-gradient(174deg, #6fc5bf7a 0 1px, transparent 1px 7px), linear-gradient(#485e82, #244e52);
+}
+.product-cover-art--terrain span:nth-child(2) { transform: translate(-13%, 14%) scale(.8); filter: brightness(.58); }
+.product-cover-art--terrain span:nth-child(3) {
+  inset: 9% 15% auto auto; width: 23px; height: 23px; clip-path: none; border-radius: 50%; background: #a6cecc; box-shadow: 0 0 23px #bdffff82;
+}
+.product-cover-art--crystal { --art-glow: #473059; --art-base: #261a31; }
+.product-cover-art--crystal span {
+  inset: 2% 31%;
+  clip-path: polygon(50% 0, 88% 29%, 78% 75%, 50% 100%, 22% 75%, 12% 29%);
+  background: conic-gradient(from 35deg at 49% 43%, #c8a4f0, #724a9a 19%, #ba8ee3 24%, #3d2f60 47%, #a274d4 65%, #d0adef 78%, #634585);
+}
+.product-cover-art--crystal span:nth-child(1) { transform: scale(.64) translateX(-61%); opacity: .68; }
+.product-cover-art--crystal span:nth-child(2) { transform: scale(.55) translateX(77%); opacity: .7; }
+.product-cover-art--signal { --art-glow: #283c67; --art-base: #182140; }
+.product-cover-art--signal span {
+  inset: 14% auto 14% 50%; width: 8%; border-radius: 9px;
+  background: linear-gradient(#9abbff, #547cd1);
+  box-shadow: 0 0 18px #7398f380;
+  transform: translateX(-50%);
+}
+.product-cover-art--signal span:nth-child(n+4) { display: block; }
+.product-cover-art--signal span:nth-child(1) { left: 17%; scale: 1 .34; }
+.product-cover-art--signal span:nth-child(2) { left: 31%; scale: 1 .58; }
+.product-cover-art--signal span:nth-child(3) { left: 45%; scale: 1 .95; }
+.product-cover-art--signal span:nth-child(4) { left: 59%; scale: 1 .67; }
+.product-cover-art--signal span:nth-child(5) { left: 73%; scale: 1 .49; }
+.product-cover-art--signal span:nth-child(6) { left: 87%; scale: 1 .27; }
+.product-cover-art--route { --art-glow: #1d5550; --art-base: #132d31; }
+.product-cover-art--route span {
+  inset: 22% 21%; border: 2px dashed #89c4b6; border-right: 0; border-radius: 35px 0 0 35px; transform: rotate(-13deg);
+}
+.product-cover-art--route span:nth-child(2) {
+  inset: 17% 18% auto auto; width: 14px; height: 14px; border: 3px solid #dbffe1; border-radius: 50%; box-shadow: 0 0 12px #7bffbd;
+}
+.product-cover-art--route span:nth-child(3) {
+  inset: auto 16% 29% auto; width: 13px; height: 13px; border: 0; border-radius: 50%; background: #a2e8aa;
+}
+.product-cover-art--network { --art-glow: #47396c; --art-base: #211b36; }
+.product-cover-art--network span {
+  top: 49%; left: 17%; width: 65%; height: 1px; background: #ab90df;
+}
+.product-cover-art--network span::after {
+  position: absolute; content: ""; right: 0; top: 50%; width: 15px; height: 15px; transform: translateY(-50%); rotate: 45deg;
+  border: 1px solid #d3b6ff; background: #5d4381; box-shadow: 0 0 14px #d3b6ff77;
+}
+.product-cover-art--network span:nth-child(1) { transform: rotate(-20deg); }
+.product-cover-art--network span:nth-child(3) { transform: rotate(20deg); }
+.product-cover-art--chart { --art-glow: #25524f; --art-base: #122c2a; }
+.product-cover-art--chart span {
+  bottom: 15%; height: 32%; width: 10%; border: 1px solid #9de6c3; border-radius: 3px 3px 0 0;
+  background: linear-gradient(#7ab699, #3d6e60);
+}
+.product-cover-art--chart span:nth-child(n+4) { display: block; }
+.product-cover-art--chart span:nth-child(1) { left: 11%; }
+.product-cover-art--chart span:nth-child(2) { left: 25%; height: 49%; }
+.product-cover-art--chart span:nth-child(3) { left: 39%; height: 42%; }
+.product-cover-art--chart span:nth-child(4) { left: 53%; height: 62%; }
+.product-cover-art--chart span:nth-child(5) { left: 67%; height: 56%; }
+.product-cover-art--chart span:nth-child(6) { left: 81%; height: 77%; }
+.product-cover-art--dictionary { --art-glow: #574261; --art-base: #282034; }
+.product-cover-art--dictionary span {
+  inset: 17% 35%; border: 1px solid #d8acde; border-radius: 4px 9px 9px 4px; transform: rotate(-12deg) translateX(-34%);
+  background: repeating-linear-gradient(#a773b9 0 2px, transparent 2px 8px) padding-box, #4f355f;
+  border-block-width: 7px;
+}
+.product-cover-art--dictionary span:nth-child(2) { transform: rotate(11deg) translateX(37%); background-color: #704f7a; }
+.product-cover-art--dictionary span:nth-child(3) { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .product-cover-art__scene { transition: none; }
+  .catalog-card:hover .product-cover-art__scene { transform: none; }
+}

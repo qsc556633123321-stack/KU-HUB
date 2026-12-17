@@ -8,6 +8,7 @@ import AssistantPanel, { type AssistantAvailability } from "./assistant-panel";
 const navigation = [
   ["/products", "產品"],
   ["/projects", "專案"],
+  ["/downloads", "下載"],
   ["/labs", "實驗室"],
   ["/updates", "開發動態"],
   ["/status", "服務狀態"],
@@ -34,11 +35,17 @@ function ThemeControl() {
   );
 }
 
-export default function Shell({ children, assistant }: Readonly<{ children: ReactNode; assistant: AssistantAvailability }>) {
+function BrandMark({id}:{id:string}) {
+  // eslint-disable-next-line @next/next/no-img-element
+  return <img src={`/api/files/${id}`} alt="" width={36} height={36} />;
+}
+
+export default function Shell({ children, assistant, brand = "KUHUB", contact, brandMediaId }: Readonly<{ children: ReactNode; assistant: AssistantAvailability; brand?:string; contact?:string; brandMediaId?:string }>) {
   const path = usePathname();
   const [expandedPath, setExpandedPath] = useState<string | null>(null);
   const [openAssistant, setOpenAssistant] = useState(false);
   const expanded = expandedPath === path;
+  if (path === "/admin" || path.startsWith("/admin/")) return children;
 
   return (
     <>
@@ -46,7 +53,7 @@ export default function Shell({ children, assistant }: Readonly<{ children: Reac
       <header className="site-header">
         <div className="container shell-header">
           <Link href="/" className="wordmark" aria-label="KUHUB 首頁">
-            <span className="wordmark-icon" aria-hidden="true" /><span>KUHUB</span>
+            {brandMediaId ? <BrandMark id={brandMediaId} /> : <span className="wordmark-icon" aria-hidden="true" />}<span>{brand}</span>
           </Link>
           <nav className="shell-nav" id="main-navigation" aria-label="主要導覽" data-expanded={expanded}>
             {navigation.map(([href, label]) => (
@@ -79,7 +86,7 @@ export default function Shell({ children, assistant }: Readonly<{ children: Reac
           <div className="footer-links">
             <Link href="/projects">公開專案</Link>
             <Link href="/status">服務狀態</Link>
-            <a id="contact" href="https://github.com/qsc556633123321-stack/KU-HUB/issues">網站回饋</a>
+            <a id="contact" href={contact || "https://github.com/qsc556633123321-stack/KU-HUB/issues"}>網站回饋</a>
           </div>
         </div>
       </footer>

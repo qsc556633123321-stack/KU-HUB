@@ -2,12 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CatalogCard, ProjectCover, projectHref, projectName } from "@/components/catalog";
-import { catalog } from "@/core/catalog";
+import { getPublicCatalog } from "@/platform/content";
+
+export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ section: string; slug: string }> };
 
 async function lookup(params: Props["params"]) {
   const { section, slug } = await params;
+  const catalog = await getPublicCatalog();
   if (section === "products") return { section, project: catalog.getProduct(slug) } as const;
   if (section === "projects") return { section, project: catalog.getProject(slug) } as const;
   notFound();
@@ -15,13 +18,13 @@ async function lookup(params: Props["params"]) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { section, project } = await lookup(params);
-  return project ? { title: projectName(project), description: project.description, alternates: { canonical: projectHref(project, section) } } : {};
+  return project ? { title: project.seoTitle || projectName(project), description: project.seoDescription || project.description, alternates: { canonical: projectHref(project, section) } } : {};
 }
 
 export default async function Detail({ params }: Props) {
   const { section, project } = await lookup(params);
   if (!project) notFound();
-  const related = catalog.listProjects().filter((item) => item.id !== project.id &&
+  const related = (await getPublicCatalog()).listProjects().filter((item) => item.id !== project.id &&
     (item.domain === project.domain || item.category === project.category)).slice(0, 3);
   return <article className="container page-section detail-content">
     <Link href={`/${section}`} className="text-link">{section === "products" ? "返回產品中心" : "返回專案中心"}</Link>

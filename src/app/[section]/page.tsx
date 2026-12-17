@@ -1,6 +1,10 @@
 import { notFound } from "next/navigation";
 import { CatalogCard } from "@/components/catalog";
-import { catalog, catalogQuerySchema, projectCategories, projectStatuses } from "@/core/catalog";
+import { catalogQuerySchema, projectCategories, projectStatuses } from "@/core/catalog";
+
+import { getPublicCatalog } from "@/platform/content";
+
+export const dynamic = "force-dynamic";
 
 type Props = {
   params: Promise<{ section: string }>;
@@ -12,11 +16,18 @@ export default async function Directory({ params, searchParams }: Props) {
   if (section !== "projects" && section !== "products") notFound();
   const products = section === "products";
   const raw = await searchParams;
-  const filters = Object.fromEntries(Object.entries(raw).filter(([, value]) => value !== ""));
+  const filters = Object.fromEntries(Object.entries(raw).filter(([key, value]) => key !== "page" && value !== ""));
   const parsed = catalogQuerySchema.safeParse(filters);
   const query = parsed.success ? parsed.data : {};
-  const productIds = new Set(catalog.listProducts().map((project) => project.id));
-  const entries = catalog.listProjects(query).filter((project) => !products || productIds.has(project.id));
+  const catalog = await getPublicCatalog();
+  const entries = products ? catalog.listProducts(query) : catalog.listProjects(query);
+  const pageSize = 12;
+  const page = /^\d{1,5}$/.test(String(raw.page)) ? Math.max(1, Math.min(Math.ceil(entries.length / pageSize) || 1, Number(raw.page))) : 1;
+  const pageHref = (direction: number) => {
+    const params = new URLSearchParams(Object.entries(query));
+    params.set("page", String(page + direction));
+    return `/${section}?${params}`;
+  };
   return <section className="container page-section">
     <p className="eyebrow">{products ? "PRODUCTS" : "PROJECT DIRECTORY"}</p>
     <h1>{products ? "產品中心" : "專案中心"}</h1>
@@ -30,7 +41,8 @@ export default async function Directory({ params, searchParams }: Props) {
     </form>
     {!parsed.success && <p role="alert">篩選條件無效，已顯示預設清單。</p>}
     <p className="muted" role="status">共 {entries.length} 項</p>
-    {entries.length ? <div className="card-grid">{entries.map((project) => <CatalogCard key={project.id} project={project} area={section} />)}</div> :
+    {entries.length ? <div className="card-grid">{entries.slice((page-1)*pageSize,page*pageSize).map((project) => <CatalogCard key={project.id} project={project} area={section} />)}</div> :
       <p className="empty-state">找不到符合條件的項目。請修改搜尋或篩選條件。</p>}
+    {entries.length > pageSize && <nav className="catalog-tags" aria-label="分頁">{page > 1 && <a className="button" href={pageHref(-1)}>上一頁</a>}<span>第 {page} 頁</span>{page * pageSize < entries.length && <a className="button" href={pageHref(1)}>下一頁</a>}</nav>}
   </section>;
 }
